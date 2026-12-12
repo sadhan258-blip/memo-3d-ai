@@ -423,3 +423,151 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
+// ১. স্পিকার / Text-to-Speech ফাংশন
+function speakText(text, lang = 'bn-BD') {
+  if (!('speechSynthesis' in window) || !text) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = lang;
+  utterance.rate = 1.0;
+  utterance.pitch = 1.0;
+  window.speechSynthesis.speak(utterance);
+}
+
+// ২. মাইক্রোফোন / Speech Recognition ফাংশন
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let isListening = false;
+
+function setJarvisStatus(msg) {
+  const el = document.querySelector('#status, .status-text, [id*="status"]');
+  if (el) el.textContent = msg;
+}
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = 'bn-BD';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    isListening = true;
+    setJarvisStatus('স্ট্যাটাস: শুনছি... বলুন');
+  };
+
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    const input = document.querySelector('#commandInput, #userInput, input[type="text"]');
+    if (input) {
+      input.value = transcript;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    const sendBtn = document.querySelector('#sendBtn, #runBtn, button[type="submit"]');
+    if (sendBtn) sendBtn.click();
+  };
+
+  recognition.onerror = (event) => {
+    isListening = false;
+    setJarvisStatus('স্ট্যাটাস: প্রস্তুত');
+    alert('মাইক ত্রুটি: ' + event.error + '। ফোনের Permissions থেকে Microphone Allow করুন।');
+  };
+
+  recognition.onend = () => {
+    isListening = false;
+    setJarvisStatus('স্ট্যাটাস: প্রস্তুত');
+  };
+}
+
+async function toggleVoiceMic() {
+  if (!recognition) {
+    alert('এই ডিভাইসে ভয়েস রিকগনিশন সাপোর্ট করছে না।');
+    return;
+  }
+  if (isListening) {
+    recognition.stop();
+    return;
+  }
+  try {
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((t) => t.stop());
+    }
+    recognition.start();
+  } catch (err) {
+    alert('মাইক্রোফোন অনুমতি দেওয়া হয়নি বা ব্লক করা আছে।');
+  }
+}
+
+// ৩. ক্যামেরা চালু ও ছবি ক্যাপচার ফাংশন
+async function openCameraCapture(previewTargetId = 'cameraPreview') {
+  try {
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Camera) {
+      const photo = await window.Capacitor.Plugins.Camera.getPhoto({
+        quality: 80,
+        allowEditing: false,
+        resultType: 'DataUrl'
+      });
+      const img = document.getElementById(previewTargetId);
+      if (img && photo && photo.dataUrl) {
+        img.src = photo.dataUrl;
+        img.style.display = 'block';
+      }
+      return photo.dataUrl;
+    }
+
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      const video = document.createElement('video');
+      video.srcObject = stream;
+      video.autoplay = true;
+      video.playsInline = true;
+      await video.play();
+
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+
+      stream.getTracks().forEach((track) => track.stop());
+
+      const img = document.getElementById(previewTargetId);
+      if (img) {
+        img.src = dataUrl;
+        img.style.display = 'block';
+      }
+      return dataUrl;
+    }
+  } catch (err) {
+    alert('ক্যামেরা চালু করা যায়নি: ' + err.message);
+  }
+}
+
+// ৪. মাইক ও ক্যামেরা একসাথে অনুমতি চাওয়ার ফাংশন
+async function requestAllPermissions() {
+  try {
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+      stream.getTracks().forEach((track) => track.stop());
+      alert('মাইক্রোফোন ও ক্যামেরা অনুমতি সফলভাবে চালু হয়েছে!');
+    }
+  } catch (err) {
+    alert('অনুমতি চালু করতে ফোনের App Info > Permissions থেকে Microphone এবং Camera Allow করুন।');
+  }
+}
+
+// ৫. অতিরিক্ত ফিচার: ব্যাটারি ও নেটওয়ার্ক স্ট্যাটাস
+async function getSystemDiagnostics() {
+  const info = {
+    online: navigator.onLine ? 'অনলাইন' : 'অফলাইন',
+    battery: 'অজানা'
+  };
+  if (navigator.getBattery) {
+    try {
+      const bat = await navigator.getBattery();
+      info.battery = Math.round(bat.level * 100) + '%';
+    } catch (_) {}
+  }
+  return info;
+}
