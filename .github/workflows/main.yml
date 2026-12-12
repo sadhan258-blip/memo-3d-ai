@@ -42,13 +42,87 @@ jobs:
             echo "<h1>Memo 3D AI</h1>" > www/index.html
           fi
 
-      - name: Initialize and build Capacitor Android APK
+      - name: Initialize and build Capacitor Android APK with Mic, Camera and Audio features
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/camera @capacitor/device @capacitor/network
           npx cap init "Memo 3D AI" "com.sadhan.memo3dai" --web-dir=www
           npx cap add android
           npx cap copy android
+
+          # 1. AndroidManifest.xml এ Mic, Camera ও Audio পারমিশন এবং ফিচার যোগ করা
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i '/<manifest/a \    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />' "$MANIFEST"
+
+          # 2. MainActivity.java তে Runtime Permission, Camera/Mic WebChromeClient এবং Speaker/Audio Manager যুক্ত করা
+          MAIN_ACT="android/app/src/main/java/com/sadhan/memo3dai/MainActivity.java"
+          cat << 'EOF' > "$MAIN_ACT"
+          package com.sadhan.memo3dai;
+
+          import android.Manifest;
+          import android.content.Context;
+          import android.content.pm.PackageManager;
+          import android.media.AudioManager;
+          import android.os.Bundle;
+          import android.webkit.PermissionRequest;
+          import android.webkit.WebChromeClient;
+          import androidx.core.app.ActivityCompat;
+          import androidx.core.content.ContextCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              private static final int PERMISSION_REQUEST_CODE = 1001;
+
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  requestMediaPermissionsIfNeeded();
+                  configureSpeakerAudio();
+                  configureWebViewPermissions();
+              }
+
+              private void requestMediaPermissionsIfNeeded() {
+                  String[] neededPermissions = new String[]{
+                      Manifest.permission.RECORD_AUDIO,
+                      Manifest.permission.CAMERA
+                  };
+
+                  boolean missingPermission = false;
+                  for (String perm : neededPermissions) {
+                      if (ContextCompat.checkSelfPermission(this, perm) != PackageManager.PERMISSION_GRANTED) {
+                          missingPermission = true;
+                          break;
+                      }
+                  }
+
+                  if (missingPermission) {
+                      ActivityCompat.requestPermissions(this, neededPermissions, PERMISSION_REQUEST_CODE);
+                  }
+              }
+
+              private void configureSpeakerAudio() {
+                  AudioManager audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                  if (audioManager != null) {
+                      audioManager.setMode(AudioManager.MODE_NORMAL);
+                      audioManager.setSpeakerphoneOn(true);
+                  }
+              }
+
+              private void configureWebViewPermissions() {
+                  if (this.bridge != null && this.bridge.getWebView() != null) {
+                      this.bridge.getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
+                      this.bridge.getWebView().setWebChromeClient(new WebChromeClient() {
+                          @Override
+                          public void onPermissionRequest(final PermissionRequest request) {
+                              runOnUiThread(() -> request.grant(request.getResources()));
+                          }
+                      });
+                  }
+              }
+          }
+          EOF
+
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
