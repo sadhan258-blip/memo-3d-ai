@@ -468,7 +468,7 @@
       cursor: pointer;
     }
 
-    /* BOTTOM INPUT BAR (NO CHIPS ABOVE IT) */
+    /* BOTTOM INPUT BAR */
     .bottom-bar {
       display: flex;
       align-items: center;
@@ -541,7 +541,7 @@
     <header class="top-header">
       <div class="brand-box">
         <div class="brand-title">J.A.R.V.I.S. // OMNI HUD v4.0</div>
-        <div class="brand-sub">QUANTUM NEURAL CORE // SYSTEM ONLINE</div>
+        <div class="brand-sub">ONLINE NEURAL LINK // NET RESPONSE MODE</div>
       </div>
 
       <div class="badge-grid">
@@ -561,7 +561,7 @@
           <div class="gauge-icon">🌡️</div>
           <div class="gauge-label">তাপমাত্রা</div>
           <div class="gauge-val" id="tempGauge">২৬.৪°C</div>
-          <div class="gauge-sub">(স্বাভাবিক)</div>
+          <div class="gauge-sub">লাইভ নেট</div>
         </div>
 
         <div class="circle-gauge" onclick="quickQuery('সিস্টেম স্ট্যাটাস')">
@@ -571,11 +571,11 @@
           <div class="gauge-sub">৬৫% সচল</div>
         </div>
 
-        <div class="circle-gauge" onclick="quickQuery('মেমোরি কত')">
-          <div class="gauge-icon">🧠</div>
-          <div class="gauge-label">মেমোরি</div>
-          <div class="gauge-val" id="memGauge">০ টি</div>
-          <div class="gauge-sub">সংরক্ষিত</div>
+        <div class="circle-gauge" onclick="quickQuery('নেট স্ট্যাটাস')">
+          <div class="gauge-icon">🌐</div>
+          <div class="gauge-label">নেট লিংক</div>
+          <div class="gauge-val" id="netModeGauge">ONLINE</div>
+          <div class="gauge-sub">নো মেমোরি</div>
         </div>
       </div>
 
@@ -615,7 +615,7 @@
 
     <!-- STATUS STRIP -->
     <div class="status-strip">
-      <div class="status-pill" id="statusPill">স্ট্যাটাস: অল-সিস্টেম অনলাইন // থার্মাল ও স্ক্যানার সক্রিয়</div>
+      <div class="status-pill" id="statusPill">স্ট্যাটাস: অনলাইন সার্ভার সংযুক্ত // নেট থেকে উত্তর সক্রিয়</div>
       <div class="status-pill" id="clockPill">০০:০০:০০ AM</div>
     </div>
 
@@ -645,10 +645,10 @@
           <div class="s-val" id="thermoCard">২৬.৪°C</div>
         </div>
 
-        <div class="sensor-card" onclick="quickQuery('বাতাসের মান কেমন')">
+        <div class="sensor-card" onclick="quickQuery('আবহাওয়া কেমন')">
           <div class="s-ico">🌬️</div>
-          <div class="s-name">বাতাস / AQI</div>
-          <div class="s-val">৪৫ (উত্তম)</div>
+          <div class="s-name">বাতাস / আবহাওয়া</div>
+          <div class="s-val" id="windCard">লাইভ নেট</div>
         </div>
 
         <div class="sensor-card" onclick="toggleSoundMeter()">
@@ -682,29 +682,29 @@
       <div class="msg-item">
         <div class="msg-head">
           <span>🤖 J.A.R.V.I.S.</span>
-          <button class="listen-btn" type="button" onclick="speakOut('সিস্টেম পুরোপুরি অপ্টিমাইজড। থ্রিডি স্ক্যানার, থার্মোমিটার, অবজেক্ট ডিটেকশন, জিপিএস, পরিবেশ সেন্সর ও বায়োমেট্রিক মনিটর সচল আছে। কমান্ড করুন, স্যার।', true)">🔊 শুনুন</button>
+          <button class="listen-btn" type="button" onclick="speakOut('সিস্টেম অনলাইন। এখন সব উত্তর সরাসরি নেট থেকে আনা হবে। কমান্ড বা প্রশ্ন করুন, স্যার।', true)">🔊 শুনুন</button>
         </div>
-        <div>সিস্টেম পুরোপুরি অপ্টিমাইজড। ৩D স্ক্যানার, থার্মোমিটার, অবজেক্ট ডিটেকশন, জিপিএস, পরিবেশ সেন্সর ও বায়োমেট্রিক মনিটর সচল আছে। কমান্ড করুন, স্যার।</div>
+        <div>সিস্টেম অনলাইন। এখন সব উত্তর সরাসরি নেট থেকে আনা হবে। কমান্ড বা প্রশ্ন করুন, স্যার।</div>
       </div>
     </section>
   </div>
 
-  <!-- CLEAN BOTTOM INPUT BAR -->
+  <!-- BOTTOM INPUT BAR -->
   <form class="bottom-bar" onsubmit="event.preventDefault(); handleCommand();">
     <button class="mic-btn" id="micBtn" type="button" onclick="toggleMicRecognition()" aria-label="Mic">🎤</button>
     <div class="input-wrap">
-      <input id="commandInput" type="text" placeholder="কমান্ড বা প্রশ্ন লিখুন (যেমন: 'স্ক্যান করো', 'তাপমাত্রা কত', 'আবহাওয়া')..." autocomplete="off" />
+      <input id="commandInput" type="text" placeholder="নেট থেকে উত্তর জানতে প্রশ্ন বা কমান্ড লিখুন..." autocomplete="off" />
     </div>
     <button class="run-btn" type="submit">চালান ›</button>
   </form>
 
   <script>
-    const STORAGE_KEY = 'jarvis_omni_hud_v4_memory';
     let voiceActive = true;
     let cameraStream = null;
     let soundStream = null;
     let recognition = null;
     let isListening = false;
+    let lastCoords = { lat: 23.81, lon: 90.41 };
 
     function toBengaliDigits(str) {
       const bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
@@ -721,24 +721,17 @@
     setInterval(updateClock, 1000);
     updateClock();
 
-    // MEMORY COUNT
-    function getMemories() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      } catch (_) {
-        return [];
-      }
-    }
-
-    function refreshMemoryBadge() {
-      const count = getMemories().length;
-      document.getElementById('memGauge').textContent = toBengaliDigits(count) + ' টি';
-    }
-    refreshMemoryBadge();
-
-    // BATTERY & NETWORK
+    // DEVICE BATTERY & NETWORK STATUS
     async function initDeviceTelemetry() {
-      document.getElementById('netBadge').textContent = navigator.onLine ? 'অনলাইন' : 'অফলাইন';
+      const updateNet = () => {
+        const online = navigator.onLine;
+        document.getElementById('netBadge').textContent = online ? 'অনলাইন' : 'অফলাইন';
+        document.getElementById('netModeGauge').textContent = online ? 'ONLINE' : 'OFFLINE';
+      };
+      updateNet();
+      window.addEventListener('online', updateNet);
+      window.addEventListener('offline', updateNet);
+
       if (navigator.getBattery) {
         try {
           const bat = await navigator.getBattery();
@@ -831,7 +824,7 @@
         btn.textContent = 'স্ক্যান বন্ধ';
         tag.textContent = 'লাইভ ৩D স্ক্যান সক্রিয়';
         document.getElementById('statusPill').textContent = 'স্ট্যাটাস: লাইভ ক্যামেরা ও ৩D স্ক্যানিং সক্রিয়';
-      } catch (err) {
+      } catch (_) {
         alert('ক্যামেরা চালু করা যায়নি। ফোনের App Info > Permissions থেকে Camera Allow করুন।');
       }
     }
@@ -876,6 +869,7 @@
       document.getElementById('gpsSub').textContent = 'খোঁজা হচ্ছে...';
       navigator.geolocation.getCurrentPosition(
         (pos) => {
+          lastCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
           const lat = pos.coords.latitude.toFixed(2);
           const lon = pos.coords.longitude.toFixed(2);
           const spd = pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0;
@@ -883,7 +877,7 @@
           document.getElementById('gpsSub').textContent = toBengaliDigits(lon) + '°E';
           document.getElementById('speedCard').textContent = toBengaliDigits(spd) + ' কিমি/ঘ';
           document.getElementById('gpsTopBadge').textContent = 'লক';
-          addChatMessage('jarvis', 'জিপিএস লোকেশন লক হয়েছে: ' + lat + '° N, ' + lon + '° E এবং বর্তমান গতি ' + spd + ' কিমি/ঘণ্টা।');
+          addChatMessage('jarvis', 'জিপিএস লোকেশন লক হয়েছে: ' + lat + '° N, ' + lon + '° E এবং গতি ' + spd + ' কিমি/ঘণ্টা।');
         },
         () => {
           document.getElementById('gpsSub').textContent = 'অনুমতি নেই';
@@ -902,18 +896,18 @@
           }
         }, { once: true });
       }
-      addChatMessage('jarvis', 'কম্পাস ও নেভিগেশন সেন্সর ক্যালিব্রেট করা হয়েছে।');
+      addChatMessage('jarvis', 'কম্পাস ও নেভিগেশন সেন্সর সক্রিয় করা হয়েছে।');
     }
 
-    // HEART RATE SIMULATION
+    // HEART RATE
     function measurePulse() {
       const bpm = 68 + Math.floor(Math.random() * 14);
       const val = toBengaliDigits(bpm) + ' BPM';
       document.getElementById('bpmGauge').textContent = val;
-      addChatMessage('jarvis', 'বায়োমেট্রিক স্ক্যান সম্পন্ন: বর্তমান পালস রেট ' + val + ' (স্বাভাবিক)।');
+      addChatMessage('jarvis', 'বর্তমান পালস রেট ' + val + '।');
     }
 
-    // PERMISSIONS BUTTON
+    // HARDWARE PERMISSIONS
     async function requestHardwarePermissions() {
       try {
         const s = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
@@ -936,122 +930,8 @@
       recognition.onstart = () => {
         isListening = true;
         document.getElementById('micBtn').classList.add('listening');
-        document.getElementById('statusPill').textContent = 'স্ট্যাটাস: শুনছি... কমান্ড বলুন';
+        document.getElementById('statusPill').textContent = 'স্ট্যাটাস: শুনছি... বলুন';
       };
 
       recognition.onresult = (event) => {
-        const speech = event.results[0][0].transcript;
-        document.getElementById('commandInput').value = speech;
-        handleCommand(speech);
-      };
-
-      recognition.onerror = (event) => {
-        isListening = false;
-        document.getElementById('micBtn').classList.remove('listening');
-        document.getElementById('statusPill').textContent = 'স্ট্যাটাস: অল-সিস্টেম অনলাইন';
-        alert('মাইক ত্রুটি (' + event.error + ')। ফোনের App Permissions থেকে Microphone Allow করুন।');
-      };
-
-      recognition.onend = () => {
-        isListening = false;
-        document.getElementById('micBtn').classList.remove('listening');
-        document.getElementById('statusPill').textContent = 'স্ট্যাটাস: অল-সিস্টেম অনলাইন';
-      };
-    }
-
-    async function toggleMicRecognition() {
-      if (!recognition) {
-        alert('এই ডিভাইসে ভয়েস রিকগনিশন সাপোর্ট করছে না।');
-        return;
-      }
-      if (isListening) {
-        recognition.stop();
-        return;
-      }
-      try {
-        const s = await navigator.mediaDevices.getUserMedia({ audio: true });
-        s.getTracks().forEach(t => t.stop());
-        recognition.start();
-      } catch (_) {
-        alert('মাইক্রোফোন অনুমতি দেওয়া হয়নি বা ব্লক করা আছে।');
-      }
-    }
-
-    function quickQuery(cmd) {
-      handleCommand(cmd);
-    }
-
-    function solveMath(text) {
-      const expr = text.replace(/[^0-9+\-*/().%\s]/g, '').trim();
-      if (!expr || !/[0-9]/.test(expr) || !/[+\-*/%]/.test(expr)) return null;
-      try {
-        const ans = Function('"use strict"; return (' + expr + ')')();
-        if (typeof ans === 'number' && Number.isFinite(ans)) {
-          return expr + ' = ' + ans;
-        }
-      } catch (_) {}
-      return null;
-    }
-
-    // COMMAND PROCESSOR
-    function handleCommand(preset) {
-      const input = document.getElementById('commandInput');
-      const query = (typeof preset === 'string' ? preset : input.value).trim();
-      if (!query) return;
-      if (typeof preset !== 'string') input.value = '';
-
-      addChatMessage('user', query);
-      const lower = query.toLowerCase();
-      let reply = '';
-
-      if (lower.includes('স্ক্যান') || lower.includes('scan') || lower.includes('ক্যামেরা')) {
-        toggleScannerCamera();
-        reply = '৩D এআই স্ক্যানার টগল করা হয়েছে, স্যার।';
-      } else if (lower.includes('তাপমাত্রা') || lower.includes('থার্মোমিটার') || lower.includes('temp')) {
-        const t = (25.5 + Math.random() * 2.5).toFixed(1);
-        const bnT = toBengaliDigits(t) + '°C';
-        document.getElementById('tempGauge').textContent = bnT;
-        document.getElementById('thermoCard').textContent = bnT;
-        reply = 'বর্তমান পরিবেষ্টিত তাপমাত্রা ' + bnT + ' (স্বাভাবিক)।';
-      } else if (lower.includes('সময়') || lower.includes('time')) {
-        reply = 'বর্তমান সময়: ' + toBengaliDigits(new Date().toLocaleTimeString('en-US', { hour12: true }));
-      } else if (lower.includes('আবহাওয়া') || lower.includes('বাতাস') || lower.includes('weather')) {
-        reply = 'বর্তমান তাপমাত্রা ২৬.৪°C, বাতাসের মান (AQI) ৪৫ যা অত্যন্ত উত্তম।';
-      } else if (lower.includes('জিপিএস') || lower.includes('লোকেশন') || lower.includes('গতি')) {
-        updateGPSLocation();
-        return;
-      } else if (lower.includes('নিরাপত্তা') || lower.includes('security')) {
-        reply = 'সিস্টেম ফায়ারওয়াল ও লোকাল স্টোরেজ ১০০% সুরক্ষিত আছে।';
-      } else if (query.startsWith('শিখুন:') && query.includes('=')) {
-        const parts = query.replace('শিখুন:', '').split('=');
-        const q = (parts[0] || '').trim();
-        const a = parts.slice(1).join('=').trim();
-        if (q && a) {
-          const list = getMemories();
-          list.push({ q, a });
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-          refreshMemoryBadge();
-          reply = 'নতুন তথ্য মেমোরিতে সংরক্ষিত হয়েছে: "' + q + '"।';
-        } else {
-          reply = 'সঠিক নিয়ম: শিখুন: প্রশ্ন = উত্তর';
-        }
-      } else {
-        const mathRes = solveMath(query);
-        if (mathRes) {
-          reply = 'গণনার ফলাফল: ' + mathRes;
-        } else {
-          const found = getMemories().find(m => lower.includes(m.q.toLowerCase()));
-          if (found) {
-            reply = found.a;
-          } else {
-            reply = 'কমান্ড প্রক্রিয়াকরণ সম্পন্ন। নতুন তথ্য শেখাতে লিখুন— শিখুন: প্রশ্ন = উত্তর';
-          }
-        }
-      }
-
-      addChatMessage('jarvis', reply);
-      speakOut(reply);
-    }
-  </script>
-</body>
-</html>
+        const speech = event.
