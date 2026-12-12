@@ -3,106 +3,423 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>মেমো AI 3D — ফুল অনলাইন</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <title>J.A.R.V.I.S. HUD — অনলাইন কমান্ড সিস্টেম</title>
   <style>
     :root {
-      --bg: #050913;
-      --panel: #0e1629;
-      --panel-2: #18233d;
-      --accent: #00d2ff;
-      --accent-2: #7b61ff;
-      --ok: #10b981;
-      --err: #ef4444;
-      --txt: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #020813;
+      --hud: #07162b;
+      --cyan: #00f0ff;
+      --blue: #2563eb;
+      --warn: #f59e0b;
+      --txt: #e0f2fe;
+      --muted: #7dd3fc;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: 'Segoe UI', system-ui, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top, #0a1f3d 0%, var(--bg) 75%);
       color: var(--txt);
       height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
-    header {
+
+    /* Top HUD Bar */
+    .hud-top {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 8px 12px; background: var(--panel);
-      border-bottom: 1px solid rgba(0, 210, 255, 0.25);
+      padding: 8px 12px;
+      background: rgba(7, 22, 43, 0.9);
+      border-bottom: 1px solid rgba(0, 240, 255, 0.35);
     }
-    .brand { display: flex; align-items: center; gap: 8px; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
-    .dot.offline { background: var(--err); box-shadow: 0 0 8px var(--err); }
-    header h1 { font-size: 15px; }
-    .tag { font-size: 10px; padding: 2px 7px; border-radius: 99px; background: rgba(0,210,255,0.15); color: var(--accent); }
-    .top-btns { display: flex; gap: 6px; }
-    .pill {
-      background: var(--panel-2); color: var(--txt); border: 1px solid rgba(255,255,255,0.15);
-      padding: 5px 9px; border-radius: 99px; font-size: 11px; cursor: pointer;
+    .sys-title {
+      font-size: 14px; font-weight: 700; letter-spacing: 1.5px; color: var(--cyan);
     }
-    .pill.on { border-color: var(--ok); color: #6ee7b7; }
+    .hud-pills { display: flex; gap: 6px; }
+    .hpill {
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: var(--txt);
+      padding: 4px 9px; border-radius: 99px; font-size: 11px; cursor: pointer;
+    }
+    .hpill.active { background: rgba(0, 240, 255, 0.22); border-color: var(--cyan); color: #fff; }
 
-    /* Compact 3D Head */
-    #stage-3d {
-      position: relative; height: 170px; min-height: 170px;
-      background: radial-gradient(circle at center, #112240 0%, #050913 80%);
-      border-bottom: 1px solid rgba(255,255,255,0.08);
+    /* Arc Reactor & HUD Ring */
+    .reactor-stage {
+      position: relative;
+      height: 165px; min-height: 165px;
+      display: flex; align-items: center; justify-content: center;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.2);
     }
-    #c3d { width: 100%; height: 100%; display: block; }
-    .hud {
-      position: absolute; bottom: 8px; left: 10px; right: 10px;
-      display: flex; justify-content: space-between; pointer-events: none;
+    .arc-ring {
+      width: 116px; height: 116px; border-radius: 50%;
+      border: 2px dashed rgba(0, 240, 255, 0.65);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .chip {
-      background: rgba(14,22,41,0.85); border: 1px solid rgba(255,255,255,0.12);
-      padding: 3px 9px; border-radius: 99px; font-size: 11px; color: var(--muted);
+    .arc-ring.spin { animation: spinRing 6s linear infinite; }
+    .arc-ring.speaking {
+      transform: scale(1.08);
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.65), inset 0 0 22px rgba(0, 240, 255, 0.45);
     }
-
-    main { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
-    .view { display: none; flex: 1; overflow-y: auto; padding: 10px; flex-direction: column; gap: 10px; }
-    .view.active { display: flex; }
-
-    #msgs { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-    .msg {
-      max-width: 88%; padding: 10px 12px; border-radius: 13px;
-      font-size: 14px; line-height: 1.5; word-break: break-word;
+    .arc-core {
+      width: 66px; height: 66px; border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, var(--cyan) 45%, #0284c7 100%);
+      box-shadow: 0 0 20px var(--cyan);
+      display: flex; align-items: center; justify-content: center;
+      color: #020813; font-weight: 800; font-size: 11px;
     }
-    .msg.ai { align-self: flex-start; background: var(--panel-2); border: 1px solid rgba(0,210,255,0.2); }
-    .msg.me { align-self: flex-end; background: linear-gradient(135deg, #0284c7, #6d28d9); color: #fff; }
-    .meta { margin-top: 5px; font-size: 10px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
-    .sbtn { background: rgba(255,255,255,0.12); border: none; color: #fff; padding: 2px 7px; border-radius: 6px; font-size: 10px; cursor: pointer; }
-
-    .bar {
-      display: flex; gap: 7px; align-items: center; padding: 8px;
-      background: var(--panel); border-top: 1px solid rgba(255,255,255,0.08);
+    @keyframes spinRing {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
-    .mic {
-      width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--accent);
-      background: var(--panel-2); color: var(--accent); font-size: 18px; cursor: pointer; flex-shrink: 0;
-    }
-    .mic.live { background: var(--err); color: #fff; border-color: #fecaca; }
-    #q-input {
-      flex: 1; background: var(--panel-2); border: 1px solid rgba(255,255,255,0.15);
-      color: var(--txt); padding: 10px 12px; border-radius: 11px; font-size: 14px; outline: none;
-    }
-    .send {
-      background: var(--accent); color: #03101c; font-weight: 700; border: none;
-      padding: 10px 14px; border-radius: 11px; font-size: 13px; cursor: pointer;
+    .hud-meta {
+      position: absolute; bottom: 7px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; font-size: 11px; color: var(--muted);
     }
 
-    .card {
-      background: var(--panel); border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 13px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    /* Command & Response Log */
+    #log {
+      flex: 1; overflow-y: auto; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 9px;
     }
-    .card h3 { font-size: 14px; color: var(--accent); }
-    .inp {
-      width: 100%; background: var(--panel-2); border: 1px solid rgba(255,255,255,0.14);
-      color: var(--txt); padding: 9px 11px; border-radius: 10px; font-size: 13px;
+    .entry {
+      max-width: 90%; padding: 10px 12px; border-radius: 10px;
+      font-size: 13.5px; line-height: 1.5;
     }
-    .btn {
-      background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff;
-      border: none; padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+    .entry.jarvis {
+      align-self: flex-start;
+      background: rgba(7, 22, 43, 0.92);
+      border-left: 3px solid var(--cyan);
+      border-top: 1px solid rgba(0, 240, 255, 0.2);
+      border-right: 1px solid rgba(0, 240, 255, 0.2);
+      border-bottom: 1px solid rgba(0, 240, 255, 0.2);
     }
-    
+    .entry.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
+      color: #fff;
+    }
+    .entry-head {
+      font-size: 10px; color: var(--muted); margin-bottom: 4px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .replay-btn {
+      background: rgba(0, 240, 255, 0.15); border: 1px solid rgba(0, 240, 255, 0.35);
+      color: var(--cyan); font-size: 10px; padding: 2px 7px; border-radius: 6px; cursor: pointer;
+    }
+
+    /* Quick Command Chips */
+    .quick-bar {
+      display: flex; gap: 6px; padding: 6px 10px; overflow-x: auto;
+      background: rgba(7, 22, 43, 0.7); border-top: 1px solid rgba(0, 240, 255, 0.15);
+    }
+    .qchip {
+      white-space: nowrap; background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.28); color: var(--cyan);
+      padding: 4px 10px; border-radius: 99px; font-size: 11px; cursor: pointer;
+    }
+
+    /* Input Bar */
+    .cmd-bar {
+      display: flex; gap: 7px; padding: 8px 10px;
+      background: var(--hud); border-top: 1px solid rgba(0, 240, 255, 0.3);
+    }
+    .mic-btn {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 1px solid var(--cyan); background: rgba(0, 240, 255, 0.12);
+      color: var(--cyan); font-size: 18px; cursor: pointer; flex-shrink: 0;
+    }
+    .mic-btn.listening { background: #dc2626; border-color: #fca5a5; color: #fff; }
+    #cmd-input {
+      flex: 1; background: #040e1c; border: 1px solid rgba(0, 240, 255, 0.35);
+      color: var(--txt); padding: 10px 12px; border-radius: 10px; font-size: 13.5px; outline: none;
+    }
+    .exec-btn {
+      background: var(--cyan); color: #020813; font-weight: 800;
+      border: none; padding: 10px 14px; border-radius: 10px; font-size: 12.5px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hud-top">
+    <div class="sys-title">J.A.R.V.I.S. // HUD v1.0</div>
+    <div class="hud-pills">
+      <button class="hpill active" id="btn-voice">🔊 ভয়েস অন</button>
+      <button class="hpill" id="btn-perm">🎙️ মাইক অনুমতি</button>
+    </div>
+  </div>
+
+  <div class="reactor-stage">
+    <div class="arc-ring spin" id="arc-ring">
+      <div class="arc-core">J.A.R.V.I.S</div>
+    </div>
+    <div class="hud-meta">
+      <span id="hud-mode">স্ট্যাটাস: স্ট্যান্ডবাই</span>
+      <span id="hud-clock">--:--</span>
+    </div>
+  </div>
+
+  <div id="log"></div>
+
+  <div class="quick-bar">
+    <button class="qchip" data-cmd="এখন কয়টা বাজে?">🕒 সময়</button>
+    <button class="qchip" data-cmd="আজকের আবহাওয়া কেমন?">🌤️ আবহাওয়া</button>
+    <button class="qchip" data-cmd="কৃত্রিম বুদ্ধিমত্তা কী?">🧠 জ্ঞান</button>
+    <button class="qchip" data-cmd="25 * 48 + 120">🧮 গণনা</button>
+  </div>
+
+  <div class="cmd-bar">
+    <button class="mic-btn" id="btn-mic" title="কমান্ড বলুন">🎤</button>
+    <input type="text" id="cmd-input" placeholder="কমান্ড বা প্রশ্ন লিখুন (যেমন: 'জারভিস, সূর্য কী?')..." />
+    <button class="exec-btn" id="btn-exec">চালান</button>
+  </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const logEl = document.getElementById('log');
+  const arcRing = document.getElementById('arc-ring');
+  const hudMode = document.getElementById('hud-mode');
+  const hudClock = document.getElementById('hud-clock');
+  const cmdInput = document.getElementById('cmd-input');
+
+  let voiceEnabled = true;
+  let isSpeaking = false;
+  let isListening = false;
+
+  // Live Clock
+  function updateClock() {
+    const now = new Date();
+    hudClock.textContent = now.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // Voice Toggle
+  const btnVoice = document.getElementById('btn-voice');
+  btnVoice.addEventListener('click', () => {
+    voiceEnabled = !voiceEnabled;
+    btnVoice.textContent = voiceEnabled ? '🔊 ভয়েস অন' : '🔇 ভয়েস অফ';
+    btnVoice.classList.toggle('active', voiceEnabled);
+    if (!voiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  });
+
+  function speakJarvis(text) {
+    if (!voiceEnabled || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const clean = text.replace(/[*#_`]/g, '');
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = 'bn-BD';
+    utter.rate = 1.02;
+    utter.pitch = 0.95;
+
+    const voices = window.speechSynthesis.getVoices();
+    const bn = voices.find(v => v.lang.toLowerCase().includes('bn'));
+    if (bn) utter.voice = bn;
+
+    utter.onstart = () => {
+      isSpeaking = true;
+      arcRing.classList.add('speaking');
+      hudMode.textContent = 'স্ট্যাটাস: উত্তর দিচ্ছি...';
+    };
+    utter.onend = utter.onerror = () => {
+      isSpeaking = false;
+      arcRing.classList.remove('speaking');
+      hudMode.textContent = 'স্ট্যাটাস: স্ট্যান্ডবাই';
+    };
+    window.speechSynthesis.speak(utter);
+  }
+
+  function appendLog(sender, text) {
+    const div = document.createElement('div');
+    div.className = `entry ${sender}`;
+    const time = new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+    div.innerHTML = `
+      <div class="entry-head">
+        <span>${sender === 'jarvis' ? 'J.A.R.V.I.S.' : 'USER'} • ${time}</span>
+        ${sender === 'jarvis' ? '<button class="replay-btn">🔊 শুনুন</button>' : ''}
+      </div>
+      <div>${text.replace(/\n/g, '<br>')}</div>
+    `;
+    if (sender === 'jarvis') {
+      div.querySelector('.replay-btn').addEventListener('click', () => speakJarvis(text));
+    }
+    logEl.appendChild(div);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  // Math Evaluator
+  function checkMath(q) {
+    const cleaned = q.replace(/জারভিস/gi, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/কত|সমান|=|\?/g, '').trim();
+    if (/^[0-9+\-*/().\s%^]+$/.test(cleaned) && /[0-9]/.test(cleaned) && /[+\-*/%^]/.test(cleaned)) {
+      try {
+        const res = Function(`"use strict"; return (${cleaned.replace(/\^/g, '**')})`)();
+        if (typeof res === 'number' && Number.isFinite(res)) {
+          return `ক্যালকুলেশন সম্পন্ন। ফলাফল: ${res}`;
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  // Online Weather via Open-Meteo (uses device location if permitted, else Delhi/Dhaka fallback)
+  async function fetchWeatherOnline() {
+    if (!navigator.onLine) return 'নেটওয়ার্ক সংযোগ নেই। আবহাওয়ার তথ্য আনতে ইন্টারনেট প্রয়োজন।';
+    let lat = 28.61, lon = 77.21;
+    try {
+      const pos = await new Promise((resolve, reject) => {
+        if (!navigator.geolocation) return reject();
+        navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 4000 });
+      });
+      lat = pos.coords.latitude;
+      lon = pos.coords.longitude;
+    } catch (_) {}
+
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m`;
+      const data = await (await fetch(url)).json();
+      const temp = data?.current?.temperature_2m;
+      const wind = data?.current?.wind_speed_10m;
+      if (temp !== undefined) {
+        return `বর্তমান তাপমাত্রা ${temp}°C এবং বাতাসের গতি ঘণ্টায় ${wind} কিমি।`;
+      }
+    } catch (_) {}
+    return 'এই মুহূর্তে আবহাওয়ার লাইভ ডেটা আনা যায়নি।';
+  }
+
+  // Online Knowledge Search (Bangla Wikipedia -> DuckDuckGo -> English Wikipedia)
+  async function fetchKnowledgeOnline(query) {
+    if (!navigator.onLine) return 'ইন্টারনেট সংযোগ সক্রিয় নেই। অনলাইন সার্চ চালাতে নেট যুক্ত করুন।';
+
+    try {
+      const sUrl = `https://bn.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*`;
+      const sRes = await (await fetch(sUrl)).json();
+      if (sRes?.query?.search?.length) {
+        const pid = sRes.query.search[0].pageid;
+        const eUrl = `https://bn.wikipedia.org/w/api.php?action=query&prop=extracts&exintro&explaintext&exsentences=3&pageids=${pid}&format=json&origin=*`;
+        const eRes = await (await fetch(eUrl)).json();
+        const extract = eRes?.query?.pages?.[pid]?.extract;
+        if (extract && extract.trim().length > 12) return extract.trim();
+      }
+    } catch (_) {}
+
+    try {
+      const dUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1`;
+      const dRes = await (await fetch(dUrl)).json();
+      if (dRes?.AbstractText) return dRes.AbstractText;
+    } catch (_) {}
+
+    try {
+      const esUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*`;
+      const esRes = await (await fetch(esUrl)).json();
+      if (esRes?.query?.search?.length) {
+        const pid = esRes.query.search[0].pageid;
+        const eeUrl = `https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro&explaintext&exsentences=2&pageids=${pid}&format=json&origin=*`;
+        const eeRes = await (await fetch(eeUrl)).json();
+        const extract = eeRes?.query?.pages?.[pid]?.extract;
+        if (extract && extract.trim().length > 12) return extract.trim();
+      }
+    } catch (_) {}
+
+    return 'অনলাইনে এই কমান্ড বা প্রশ্নের সরাসরি তথ্য পাওয়া যায়নি। অন্যভাবে চেষ্টা করুন।';
+  }
+
+  async function processCommand(raw) {
+    const text = raw.trim();
+    if (!text) return;
+
+    appendLog('user', text);
+    cmdInput.value = '';
+    hudMode.textContent = 'স্ট্যাটাস: প্রসেসিং...';
+
+    const cleanCmd = text.replace(/জারভিস/gi, '').trim();
+
+    // Time command
+    if (/কয়টা বাজে|সময় কত|time/i.test(cleanCmd)) {
+      const nowStr = new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+      const ans = `এখন সময় ${nowStr}।`;
+      appendLog('jarvis', ans);
+      speakJarvis(ans);
+      if (!isSpeaking) hudMode.textContent = 'স্ট্যাটাস: স্ট্যান্ডবাই';
+      return;
+    }
+
+    // Weather command
+    if (/আবহাওয়া|তাপমাত্রা|weather/i.test(cleanCmd)) {
+      const wAns = await fetchWeatherOnline();
+      appendLog('jarvis', wAns);
+      speakJarvis(wAns);
+      if (!isSpeaking) hudMode.textContent = 'স্ট্যাটাস: স্ট্যান্ডবাই';
+      return;
+    }
+
+    // Math command
+    const mAns = checkMath(cleanCmd);
+    if (mAns) {
+      appendLog('jarvis', mAns);
+      speakJarvis(mAns);
+      if (!isSpeaking) hudMode.textContent = 'স্ট্যাটাস: স্ট্যান্ডবাই';
+      return;
+    }
+
+    // General online search
+    const kAns = await fetchKnowledgeOnline(cleanCmd || text);
+    appendLog('jarvis', kAns);
+    speakJarvis(kAns);
+    if (!isSpeaking) hudMode.textContent = 'স্ট্যাটাস: স্ট্যান্ডবাই';
+  }
+
+  document.getElementById('btn-exec').addEventListener('click', () => processCommand(cmdInput.value));
+  cmdInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') processCommand(e.target.value); });
+
+  document.querySelectorAll('.qchip').forEach(ch => {
+    ch.addEventListener('click', () => processCommand(ch.dataset.cmd));
+  });
+
+  // Microphone Permission & Speech Recognition
+  document.getElementById('btn-perm').addEventListener('click', async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach(t => t.stop());
+      alert('মাইক্রোফোন অনুমতি সক্রিয় হয়েছে।');
+    } catch (_) {
+      alert('মাইক্রোফোন অনুমতি দেওয়া যায়নি বা ব্রাউজার/অ্যাপে ব্লক করা আছে।');
+    }
+  });
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const btnMic = document.getElementById('btn-mic');
+  if (SR) {
+    const rec = new SR();
+    rec.lang = 'bn-BD';
+    rec.interimResults = false;
+    rec.onstart = () => {
+      isListening = true;
+      btnMic.classList.add('listening');
+      hudMode.textContent = 'স্ট্যাটাস: ভয়েস শুনছি...';
+    };
+    rec.onresult = (e) => {
+      const spoken = e.results[0][0].transcript;
+      cmdInput.value = spoken;
+      processCommand(spoken);
+    };
+    rec.onerror = rec.onend = () => {
+      isListening = false;
+      btnMic.classList.remove('listening');
+      if (!isSpeaking) hudMode.textContent = 'স্ট্যাটাস: স্ট্যান্ডবাই';
+    };
+    btnMic.addEventListener('click', () => {
+      if (isListening) rec.stop();
+      else { window.speechSynthesis.cancel(); try { rec.start(); } catch (_) {} }
+    });
+  } else {
+    btnMic.addEventListener('click', () => alert('এই ব্রাউজার বা WebView-তে ভয়েস রিকগনিশন সাপোর্ট নেই।'));
+  }
+
+  appendLog('jarvis', 'সিস্টেম অনলাইন। আমি J.A.R.V.I.S.। সময়, আবহাওয়া, গণিত বা যেকোনো বিষয় সম্পর্কে কমান্ড দিন অথবা মাইক্রোফোনে কথা বলুন।');
+});
+</script>
+</body>
+</html>
