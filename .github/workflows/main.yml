@@ -45,7 +45,7 @@ jobs:
       - name: Initialize and build Capacitor Android APK
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/camera @capacitor/device @capacitor/network
+          npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "Memo 3D AI" "com.sadhan.memo3dai" --web-dir=www
           npx cap add android
           npx cap copy android
