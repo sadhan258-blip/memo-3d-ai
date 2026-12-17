@@ -3,599 +3,444 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>J.A.R.V.I.S. // OMNI HUD v5.0 (RED LIVE)</title>
+<title>J.A.R.V.I.S. // OMNI HUD v6.0 RGB LIVE</title>
 <style>
   :root {
-    --bg: #120306;
-    --card: rgba(38, 7, 13, 0.92);
+    --bg: #03070e;
+    --card: rgba(10, 18, 30, 0.94);
+    --blue: #00d4ff;
     --red: #ff2a4d;
-    --border: rgba(255, 42, 77, 0.4);
-    --text: #ffe6ea;
-    --muted: #ff99a8;
-    --ok: #00f59b;
-    --warn: #ffbe3b;
-    --err: #ff5c77;
+    --green: #00ff95;
+    --text: #eefaff;
+    --muted: #8ab4c9;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
-    padding: 10px;
-    background: radial-gradient(circle at top, #360710, var(--bg) 60%);
+    padding: 8px;
+    background:
+      radial-gradient(circle at 10% 10%, rgba(0, 212, 255, 0.14), transparent 40%),
+      radial-gradient(circle at 90% 15%, rgba(255, 42, 77, 0.14), transparent 40%),
+      radial-gradient(circle at 50% 95%, rgba(0, 255, 149, 0.12), transparent 45%),
+      var(--bg);
     color: var(--text);
     font-family: system-ui, -apple-system, sans-serif;
     min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
+
+  /* সিকিউরিটি লক স্ক্রিন */
+  #lockScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #02060c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .lock-box {
+    width: 100%;
+    max-width: 340px;
+    background: rgba(18, 8, 16, 0.96);
+    border: 1px solid var(--red);
+    box-shadow: 0 0 24px rgba(255, 42, 77, 0.25);
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+  }
+  .lock-title { color: var(--red); font-size: 18px; font-weight: 800; letter-spacing: 0.5px; }
+  .lock-sub { color: #ffb3bf; font-size: 12px; margin: 6px 0 14px; }
+  #pinInput {
+    width: 100%;
+    padding: 12px;
+    font-size: 20px;
+    text-align: center;
+    letter-spacing: 6px;
+    background: #0a0408;
+    color: #fff;
+    border: 1px solid var(--red);
+    border-radius: 10px;
+    outline: none;
+  }
+  .lock-err { color: var(--red); font-size: 12px; min-height: 18px; margin-top: 8px; }
+
+  /* হেডার */
   .header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     background: var(--card);
-    border: 1px solid var(--border);
+    border: 1px solid var(--blue);
+    box-shadow: 0 0 12px rgba(0, 212, 255, 0.18);
     border-radius: 12px;
-    padding: 10px 12px;
-    margin-bottom: 10px;
-    box-shadow: 0 0 14px rgba(255, 42, 77, 0.16);
+    padding: 8px 10px;
   }
-  .title { font-size: 16px; font-weight: 800; color: var(--red); letter-spacing: 0.5px; }
-  .subtitle { font-size: 10px; color: var(--muted); }
-  .badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .brand { font-size: 14px; font-weight: 900; color: var(--blue); }
+  .clock { font-size: 10px; color: var(--green); }
+  .badges { display: flex; gap: 5px; align-items: center; }
   .badge {
-    font-size: 11px;
-    padding: 4px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 7px;
     border-radius: 999px;
-    background: rgba(255, 42, 77, 0.16);
-    border: 1px solid var(--border);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .b-green { color: var(--green); border-color: var(--green); background: rgba(0, 255, 149, 0.08); }
+  .b-red { color: var(--red); border-color: var(--red); background: rgba(255, 42, 77, 0.1); }
+
+  /* বড় উত্তর স্ক্রিন (মূল ফোকাস) */
+  .main-screen {
+    background: rgba(6, 16, 28, 0.96);
+    border: 2px solid var(--blue);
+    box-shadow: 0 0 18px rgba(0, 212, 255, 0.2), inset 0 0 16px rgba(0, 255, 149, 0.08);
+    border-radius: 14px;
+    padding: 14px;
+    min-height: 155px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .screen-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--blue);
+    font-weight: 700;
+    border-bottom: 1px solid rgba(0, 212, 255, 0.25);
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+  #answerScreen {
+    font-size: 17px;
+    line-height: 1.5;
     font-weight: 600;
-    color: #ffd6dd;
+    color: #ffffff;
+    white-space: pre-wrap;
+    flex: 1;
   }
-  .grid {
+
+  /* ছোট ছোট লাইভ অপশন গ্রিড */
+  .mini-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
   }
-  .card {
+  .mini-card {
     background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px;
-    box-shadow: inset 0 0 12px rgba(255, 42, 77, 0.08);
+    border-radius: 10px;
+    padding: 7px 5px;
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.15);
   }
-  .span2 { grid-column: span 2; }
-  .label { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
-  .val { font-size: 20px; font-weight: 800; margin-top: 4px; color: #ffffff; }
-  .sub { font-size: 11px; color: #ffb3bf; margin-top: 3px; line-height: 1.35; }
-  .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--warn); }
-  .dot-ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
-  .dot-err { background: var(--red); box-shadow: 0 0 8px var(--red); }
-  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .mc-green { border-color: var(--green); }
+  .mc-blue { border-color: var(--blue); }
+  .mc-red { border-color: var(--red); }
+  .mc-lbl { font-size: 9px; color: var(--muted); }
+  .mc-val { font-size: 12px; font-weight: 800; margin-top: 2px; color: #fff; }
+
+  /* কন্ট্রোল প্যানেল */
+  .ctrl-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
   button, .btn {
-    background: var(--red);
-    color: #1f0207;
     border: none;
-    border-radius: 8px;
-    padding: 7px 10px;
+    border-radius: 9px;
+    padding: 8px 6px;
+    font-size: 11px;
     font-weight: 800;
-    font-size: 12px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    text-align: center;
     text-decoration: none;
   }
-  .btn-alt {
-    background: #3d0c15;
-    color: var(--text);
-    border: 1px solid var(--border);
-  }
-  .btn-danger {
-    background: #590a19;
-    color: #ffe0e6;
-    border: 1px solid rgba(255, 92, 119, 0.65);
+  .btn-blue { background: var(--blue); color: #02131d; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-green { background: var(--green); color: #021a10; }
+  .btn-dark { background: #101e30; color: var(--text); border: 1px solid rgba(0, 212, 255, 0.35); }
+
+  /* ক্যামেরা প্রিভিউ */
+  .cam-box {
+    background: var(--card);
+    border: 1px solid var(--red);
+    border-radius: 12px;
+    padding: 8px;
   }
   video, img {
     width: 100%;
-    max-height: 220px;
+    max-height: 200px;
     object-fit: cover;
-    border-radius: 10px;
-    margin-top: 8px;
-    background: #0d0204;
-    border: 1px solid var(--border);
-  }
-  canvas.hidden, video.hidden, img.hidden, input.hidden, a.hidden { display: none; }
-  .bar-bg {
-    width: 100%;
-    height: 7px;
-    background: #2b070e;
-    border-radius: 999px;
-    overflow: hidden;
+    border-radius: 8px;
     margin-top: 6px;
+    background: #000;
+    border: 1px solid rgba(255, 42, 77, 0.5);
   }
-  .bar-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #ff1e42, #ff7a8a);
-    transition: width 0.12s linear;
-  }
-  .response-box {
-    margin-top: 10px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px;
-  }
+  .hidden { display: none !important; }
+
+  /* কমান্ড বার */
   .cmd-bar {
     display: flex;
     gap: 6px;
-    margin-top: 8px;
+    margin-top: auto;
   }
   .cmd-bar input {
     flex: 1;
-    background: #21050a;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    color: var(--text);
-    padding: 9px 10px;
+    background: #071321;
+    border: 1px solid var(--blue);
+    border-radius: 10px;
+    color: #fff;
+    padding: 10px;
     font-size: 13px;
     outline: none;
   }
-  .cmd-bar input::placeholder { color: #d97a89; }
 </style>
 </head>
 <body>
 
+<!-- হাই-লেভেল PIN সিকিউরিটি লক -->
+<div id="lockScreen">
+  <div class="lock-box">
+    <div class="lock-title">🔒 J.A.R.V.I.S. SECURITY</div>
+    <div class="lock-sub">অ্যাপ আনলক করতে PIN দিন (ডিফল্ট: 1234)</div>
+    <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••" />
+    <div class="lock-err" id="pinErr"></div>
+    <button class="btn-red" style="width:100%;padding:10px;font-size:13px;" onclick="unlockApp()">আনলক করুন</button>
+  </div>
+</div>
+
+<!-- হেডার -->
 <div class="header">
   <div>
-    <div class="title">J.A.R.V.I.S. // OMNI HUD v5.0</div>
-    <div class="subtitle" id="clockText">সময় লোড হচ্ছে...</div>
+    <div class="brand">J.A.R.V.I.S. // OMNI v6.0</div>
+    <div class="clock" id="clockText">লোড হচ্ছে...</div>
   </div>
   <div class="badges">
-    <span class="badge" id="netBadge">নেট: চেক হচ্ছে</span>
-    <span class="badge" id="batBadge">ব্যাটারি: --%</span>
+    <span class="badge b-green" id="netBadge">নেট: --</span>
+    <span class="badge b-green" id="batBadge">--%</span>
+    <button class="btn-red" style="padding:4px 7px;font-size:10px;" onclick="lockApp()">লক</button>
   </div>
 </div>
 
-<div class="grid">
-  <!-- ১. লাইভ তাপমাত্রা ও আবহাওয়া -->
-  <div class="card">
-    <div class="label">তাপমাত্রা (লাইভ) <span class="status-dot" id="tempDot"></span></div>
-    <div class="val" id="tempVal">--°C</div>
-    <div class="sub" id="tempSub">GPS পাওয়া গেলে Open-Meteo থেকে লাইভ আপডেট হবে।</div>
-    <div class="btn-row">
-      <button onclick="refreshWeather()">আপডেট</button>
+<!-- বড় উত্তর ও আউটপুট স্ক্রিন -->
+<div class="main-screen">
+  <div class="screen-top">
+    <span>AI LIVE RESPONSE // বড় ডিসপ্লে</span>
+    <div style="display:flex;gap:6px;">
+      <button class="btn-green" style="padding:3px 8px;font-size:10px;" onclick="speakAnswer()">🔊 শুনুন</button>
+      <button class="btn-red" style="padding:3px 8px;font-size:10px;" onclick="stopSpeak()">থামুন</button>
     </div>
   </div>
+  <div id="answerScreen">সিস্টেম আনলক হয়েছে। সব লাইভ সেন্সর প্রস্তুত। মুখে বলুন বা নিচের যেকোনো অপশনে চাপ দিন।</div>
+</div>
 
-  <!-- ২. লাইভ জিপিএস লোকেশন -->
-  <div class="card">
-    <div class="label">জিপিএস ও গতি <span class="status-dot" id="gpsDot"></span></div>
-    <div class="val" id="gpsVal">অপেক্ষায়...</div>
-    <div class="sub" id="gpsSub">নির্ভুলতা ও গতি লাইভ ট্র্যাক হচ্ছে।</div>
-    <div class="btn-row">
-      <button onclick="startGpsTracking()">GPS চালু</button>
-    </div>
+<!-- ছোট লাইভ সেন্সর কার্ড (নীল-লাল-সবুজ) -->
+<div class="mini-grid">
+  <div class="mini-card mc-green">
+    <div class="mc-lbl">তাপমাত্রা</div>
+    <div class="mc-val" id="tempVal">--°C</div>
   </div>
-
-  <!-- ৩. কম্পাস ও শব্দ মাত্রা -->
-  <div class="card">
-    <div class="label">কম্পাস (লাইভ) <span class="status-dot" id="compDot"></span></div>
-    <div class="val" id="compVal">--°</div>
-    <div class="sub" id="compSub">ফোনের ম্যাগনেটোমিটার সেন্সর।</div>
-    <div class="btn-row">
-      <button class="btn-alt" onclick="startCompass()">কম্পাস চালু</button>
-    </div>
+  <div class="mini-card mc-green">
+    <div class="mc-lbl">গতি</div>
+    <div class="mc-val" id="spdVal">0 km/h</div>
   </div>
-
-  <div class="card">
-    <div class="label">শব্দ মাত্রা (dB) <span class="status-dot" id="micDot"></span></div>
-    <div class="val" id="dbVal">-- dB</div>
-    <div class="bar-bg"><div class="bar-fill" id="dbBar"></div></div>
-    <div class="sub" id="dbSub">আসল মাইক্রোফোন ইনপুট।</div>
-    <div class="btn-row">
-      <button class="btn-alt" onclick="toggleMicMeter()">মাইক মিটার</button>
-    </div>
+  <div class="mini-card mc-blue">
+    <div class="mc-lbl">কম্পাস</div>
+    <div class="mc-val" id="compVal">--°</div>
   </div>
-
-  <!-- ৪. লাইভ হার্ট রেট (ক্যামেরা PPG) -->
-  <div class="card span2">
-    <div class="label">হার্ট রেট — ক্যামেরা PPG (আপনার আঙুল) <span class="status-dot" id="hrDot"></span></div>
-    <div class="val" id="hrVal">-- BPM</div>
-    <div class="bar-bg"><div class="bar-fill" id="hrBar"></div></div>
-    <div class="sub" id="hrSub">সোর্স: রিয়ার ক্যামেরা ও ফ্ল্যাশে আপনার আঙুল রেখে মাপুন (কোনো ডেমো মান নেই)।</div>
-    <div class="btn-row">
-      <button onclick="startHeartRateScan()">আঙুল দিয়ে ১০ সেকেন্ড মাপুন</button>
-      <button class="btn-danger" onclick="stopHeartRateScan()">বন্ধ করুন</button>
-    </div>
-  </div>
-
-  <!-- ৫. এআই স্ক্যানার — আসল ক্যামেরা ফটো ক্যাপচার -->
-  <div class="card span2">
-    <div class="label">এআই স্ক্যানার — আসল ক্যামেরা <span class="status-dot" id="camDot"></span></div>
-    <div class="sub" id="camStatus">যেকোনো বাটনে চাপ দিয়ে ক্যামেরায় ছবি তুলুন।</div>
-    <div class="btn-row">
-      <label class="btn" for="nativeCameraInput">ক্যামেরায় ছবি তুলুন</label>
-      <input id="nativeCameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
-      <button class="btn-alt" onclick="toggleLiveCam()">লাইভ প্রিভিউ</button>
-      <button class="btn-alt" onclick="captureFromVideo()">স্ন্যাপশট নিন</button>
-      <a id="downloadLink" class="btn btn-alt hidden" download="jarvis-scan.jpg">ছবি সেভ করুন</a>
-    </div>
-    <video id="camVideo" autoplay playsinline muted class="hidden"></video>
-    <canvas id="camCanvas" class="hidden"></canvas>
-    <img id="capturedPhoto" alt="তোলা ছবি" class="hidden" />
+  <div class="mini-card mc-red">
+    <div class="mc-lbl">হার্ট রেট</div>
+    <div class="mc-val" id="hrVal">-- BPM</div>
   </div>
 </div>
 
-<!-- ৬. ভয়েস ও কমান্ড বার -->
-<div class="response-box">
-  <div class="label">J.A.R.V.I.S. সিস্টেম লগ <button class="btn-alt" style="padding:3px 8px;font-size:11px;" onclick="speakLast()">শুনুন</button></div>
-  <div class="sub" id="jarvisMsg" style="font-size:13px;color:#ffe6ea;margin-top:6px;">সিস্টেম লাইভ মোডে চালু হয়েছে। কোনো ডেমো ডেটা নেই।</div>
-  <div class="cmd-bar">
-    <input type="text" id="cmdInput" placeholder="যেমন: তাপমাত্রা, লোকেশন, সময়, ব্যাটারি..." />
-    <button onclick="runCommand()">চালান ›</button>
+<!-- ছোট অ্যাকশন ও মোবাইল কন্ট্রোল বোতাম -->
+<div class="ctrl-grid">
+  <label class="btn btn-red" for="nativeCam">📷 ছবি তুলুন</label>
+  <input id="nativeCam" type="file" accept="image/*" capture="environment" class="hidden" />
+  <button class="btn-blue" onclick="toggleTorch()">🔦 টর্চ</button>
+  <button class="btn-green" onclick="startGps()">📍 GPS</button>
+  <button class="btn-red" onclick="measureHeartRate()">❤️ পালস (১০সে)</button>
+  <button class="btn-blue" onclick="startCompass()">🧭 কম্পাস</button>
+  <button class="btn-dark" onclick="changePin()">🔐 PIN বদল</button>
+  <button class="btn-green" onclick="openMaps()">🗺️ ম্যাপ</button>
+  <button class="btn-blue" onclick="toggleLiveCam()">🎥 লাইভ ক্যাম</button>
+  <button class="btn-red" onclick="captureLiveFrame()">📸 স্ন্যাপ</button>
+</div>
+
+<!-- ক্যামেরা ও ছবির অংশ -->
+<div class="cam-box hidden" id="camContainer">
+  <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#ff99a8;">
+    <span id="camStatus">ক্যামেরা প্রস্তুত</span>
+    <a id="savePhoto" class="btn btn-green hidden" style="padding:3px 7px;font-size:10px;" download="jarvis-photo.jpg">সেভ</a>
   </div>
+  <video id="camVideo" autoplay playsinline muted class="hidden"></video>
+  <canvas id="camCanvas" class="hidden"></canvas>
+  <img id="capturedImg" alt="তোলা ছবি" class="hidden" />
+</div>
+
+<!-- ভয়েস ও টেক্সট কমান্ড বার -->
+<div class="cmd-bar">
+  <button class="btn-red" onclick="startVoiceCmd()" style="padding:0 12px;font-size:15px;">🎤</button>
+  <input id="cmdInput" type="text" placeholder="কমান্ড লিখুন বা মাইকে বলুন..." onkeydown="if(event.key==='Enter') runCmd()" />
+  <button class="btn-blue" onclick="runCmd()" style="padding:0 14px;">চালান ›</button>
 </div>
 
 <script>
-  let latestCoords = null;
-  let latestTemp = null;
-  let gpsWatchId = null;
+  const PIN_KEY = "jarvis_sec_pin";
+  if (!localStorage.getItem(PIN_KEY)) localStorage.setItem(PIN_KEY, "1234");
+
+  let lastAnswer = "";
+  let coords = null;
+  let tempC = null;
+  let gpsWatch = null;
+  let torchStream = null;
+  let torchOn = false;
   let liveStream = null;
-  let hrStream = null;
-  let hrRunning = false;
-  let micCtx = null;
-  let micStream = null;
-  let micRaf = null;
-  let lastSpoken = "সিস্টেম লাইভ মোডে চালু হয়েছে।";
 
-  const setDot = (id, state) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.className = "status-dot" + (state === "ok" ? " dot-ok" : state === "err" ? " dot-err" : "");
-  };
+  function showAnswer(msg, autoSpeak = false) {
+    lastAnswer = msg;
+    document.getElementById("answerScreen").textContent = msg;
+    if (autoSpeak) speakAnswer();
+  }
 
-  const say = (text) => {
-    lastSpoken = text;
-    document.getElementById("jarvisMsg").textContent = text;
-  };
-
-  const speakLast = () => {
-    if (!("speechSynthesis" in window)) return;
+  function speakAnswer() {
+    if (!("speechSynthesis" in window) || !lastAnswer) return;
     window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(lastSpoken);
+    const u = new SpeechSynthesisUtterance(lastAnswer);
     u.lang = "bn-BD";
     window.speechSynthesis.speak(u);
-  };
-
-  function updateClockAndNet() {
-    const now = new Date();
-    document.getElementById("clockText").textContent =
-      now.toLocaleTimeString("bn-BD") + " // " + now.toLocaleDateString("bn-BD");
-    const online = navigator.onLine;
-    document.getElementById("netBadge").textContent = online ? "নেট: অনলাইন" : "নেট: অফলাইন";
   }
-  setInterval(updateClockAndNet, 1000);
-  updateClockAndNet();
+
+  function stopSpeak() {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }
+
+  // সিকিউরিটি লক / আনলক
+  function unlockApp() {
+    const val = document.getElementById("pinInput").value.trim();
+    if (val === localStorage.getItem(PIN_KEY)) {
+      document.getElementById("lockScreen").classList.add("hidden");
+      document.getElementById("pinErr").textContent = "";
+      document.getElementById("pinInput").value = "";
+      showAnswer("নিরাপত্তা যাচাই সফল। সব লাইভ সেন্সর সক্রিয় আছে।");
+      startGps();
+    } else {
+      document.getElementById("pinErr").textContent = "ভুল PIN! আবার চেষ্টা করুন।";
+    }
+  }
+
+  function lockApp() {
+    document.getElementById("lockScreen").classList.remove("hidden");
+    stopSpeak();
+  }
+
+  function changePin() {
+    const oldPin = prompt("বর্তমান PIN দিন:");
+    if (oldPin !== localStorage.getItem(PIN_KEY)) {
+      showAnswer("ভুল বর্তমান PIN। সিকিউরিটি PIN পরিবর্তন বাতিল করা হয়েছে।");
+      return;
+    }
+    const newPin = prompt("নতুন ৪-৮ সংখ্যার PIN দিন:");
+    if (newPin && newPin.trim().length >= 4) {
+      localStorage.setItem(PIN_KEY, newPin.trim());
+      showAnswer("সিকিউরিটি PIN সফলভাবে আপডেট করা হয়েছে।");
+    }
+  }
+
+  // সময়, নেট ও ব্যাটারি
+  setInterval(() => {
+    const d = new Date();
+    document.getElementById("clockText").textContent =
+      d.toLocaleTimeString("bn-BD") + " • " + d.toLocaleDateString("bn-BD");
+    document.getElementById("netBadge").textContent = navigator.onLine ? "অনলাইন" : "অফলাইন";
+  }, 1000);
 
   if (navigator.getBattery) {
-    navigator.getBattery().then((bat) => {
-      const updateBat = () => {
-        const pct = Math.round(bat.level * 100);
+    navigator.getBattery().then((b) => {
+      const upd = () => {
         document.getElementById("batBadge").textContent =
-          `ব্যাটারি: ${pct}%${bat.charging ? " ⚡" : ""}`;
+          `${Math.round(b.level * 100)}%${b.charging ? "⚡" : ""}`;
       };
-      updateBat();
-      bat.addEventListener("levelchange", updateBat);
-      bat.addEventListener("chargingchange", updateBat);
+      upd();
+      b.addEventListener("levelchange", upd);
+      b.addEventListener("chargingchange", upd);
     }).catch(() => {});
   }
 
-  function startGpsTracking() {
-    const gpsVal = document.getElementById("gpsVal");
-    const gpsSub = document.getElementById("gpsSub");
+  // লাইভ GPS ও আবহাওয়া
+  function startGps() {
     if (!("geolocation" in navigator)) {
-      gpsVal.textContent = "অসমর্থিত";
-      gpsSub.textContent = "ডিভাইসে GPS সাপোর্ট নেই।";
-      setDot("gpsDot", "err");
+      showAnswer("এই ডিভাইসে GPS সমর্থিত নয়।");
       return;
     }
-    if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
-    gpsVal.textContent = "খোঁজা হচ্ছে...";
-    gpsWatchId = navigator.geolocation.watchPosition(
-      (pos) => {
-        const { latitude, longitude, accuracy, speed } = pos.coords;
-        latestCoords = { latitude, longitude };
+    if (gpsWatch !== null) navigator.geolocation.clearWatch(gpsWatch);
+    gpsWatch = navigator.geolocation.watchPosition(
+      async (p) => {
+        const { latitude, longitude, accuracy, speed } = p.coords;
+        coords = { latitude, longitude };
         const kmh = typeof speed === "number" && speed >= 0 ? (speed * 3.6).toFixed(1) : "0.0";
-        gpsVal.textContent = `${latitude.toFixed(4)}°, ${longitude.toFixed(4)}°`;
-        gpsSub.textContent = `নির্ভুলতা: ±${Math.round(accuracy)} মি • গতি: ${kmh} কিমি/ঘ`;
-        setDot("gpsDot", "ok");
-        fetchWeather(latitude, longitude);
+        document.getElementById("spdVal").textContent = `${kmh} km/h`;
+        try {
+          const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m`);
+          const j = await r.json();
+          if (typeof j?.current?.temperature_2m === "number") {
+            tempC = j.current.temperature_2m;
+            document.getElementById("tempVal").textContent = `${tempC.toFixed(1)}°C`;
+            showAnswer(`লাইভ অবস্থান: ${latitude.toFixed(4)}, ${longitude.toFixed(4)} (±${Math.round(accuracy)} মি)\nতাপমাত্রা: ${tempC.toFixed(1)}°C • আর্দ্রতা: ${j.current.relative_humidity_2m ?? "--"}%`);
+          }
+        } catch (e) {
+          showAnswer(`GPS পাওয়া গেছে (${latitude.toFixed(4)}, ${longitude.toFixed(4)}), তবে লাইভ তাপমাত্রা আসেনি: ${e.message}`);
+        }
       },
-      (err) => {
-        gpsVal.textContent = "GPS বন্ধ/ব্লক";
-        gpsSub.textContent = `কারণ: ${err.message}`;
-        setDot("gpsDot", "err");
-      },
+      (err) => showAnswer(`GPS ত্রুটি: ${err.message} (লোকেশন পারমিশন ও GPS চালু করুন)`),
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 3000 }
     );
   }
 
-  async function fetchWeather(lat, lon) {
-    const tempVal = document.getElementById("tempVal");
-    const tempSub = document.getElementById("tempSub");
-    try {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error("API ত্রুটি");
-      const data = await res.json();
-      const t = data?.current?.temperature_2m;
-      const h = data?.current?.relative_humidity_2m;
-      const w = data?.current?.wind_speed_10m;
-      if (typeof t !== "number") throw new Error("মান পাওয়া যায়নি");
-      latestTemp = t;
-      tempVal.textContent = `${t.toFixed(1)}°C`;
-      tempSub.textContent = `আর্দ্রতা: ${h ?? "--"}% • বাতাস: ${w ?? "--"} কিমি/ঘ (লাইভ)`;
-      setDot("tempDot", "ok");
-    } catch (e) {
-      tempVal.textContent = "ত্রুটি";
-      tempSub.textContent = `লাইভ আবহাওয়া আসেনি: ${e.message}`;
-      setDot("tempDot", "err");
+  function openMaps() {
+    if (!coords) {
+      showAnswer("ম্যাপ খুলতে আগে GPS চালু করুন।");
+      return;
     }
+    window.open(`https://maps.google.com/?q=${coords.latitude},${coords.longitude}`, "_blank");
   }
 
-  function refreshWeather() {
-    if (latestCoords) fetchWeather(latestCoords.latitude, latestCoords.longitude);
-    else startGpsTracking();
-  }
-
+  // কম্পাস
   function startCompass() {
-    const compVal = document.getElementById("compVal");
-    const compSub = document.getElementById("compSub");
-    const handler = (e) => {
-      let heading = null;
-      if (typeof e.webkitCompassHeading === "number") heading = e.webkitCompassHeading;
-      else if (typeof e.alpha === "number") heading = (360 - e.alpha) % 360;
-      if (heading !== null) {
-        const dirs = ["উত্তর", "উ-পূর্ব", "পূর্ব", "দ-পূর্ব", "দক্ষিণ", "দ-পশ্চিম", "পশ্চিম", "উ-পশ্চিম"];
-        const dir = dirs[Math.round(heading / 45) % 8];
-        compVal.textContent = `${Math.round(heading)}°`;
-        compSub.textContent = `দিক: ${dir} (লাইভ সেন্সর)`;
-        setDot("compDot", "ok");
-      }
+    const h = (e) => {
+      const deg = typeof e.webkitCompassHeading === "number" ? e.webkitCompassHeading : (typeof e.alpha === "number" ? (360 - e.alpha) % 360 : null);
+      if (deg !== null) document.getElementById("compVal").textContent = `${Math.round(deg)}°`;
     };
-    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
-      DeviceOrientationEvent.requestPermission().then((res) => {
-        if (res === "granted") window.addEventListener("deviceorientationabsolute", handler, true);
-      }).catch(() => setDot("compDot", "err"));
-    } else if ("DeviceOrientationEvent" in window) {
-      window.addEventListener("deviceorientationabsolute", handler, true);
-      window.addEventListener("deviceorientation", handler, true);
-    } else {
-      compSub.textContent = "কম্পাস সেন্সর পাওয়া যায়নি।";
-      setDot("compDot", "err");
-    }
+    window.addEventListener("deviceorientationabsolute", h, true);
+    window.addEventListener("deviceorientation", h, true);
+    showAnswer("লাইভ কম্পাস সেন্সর চালু করা হয়েছে। ফোন ঘুরিয়ে দিক দেখুন।");
   }
 
-  async function toggleMicMeter() {
-    if (micStream) {
-      cancelAnimationFrame(micRaf);
-      micStream.getTracks().forEach((t) => t.stop());
-      micStream = null;
-      if (micCtx) { micCtx.close(); micCtx = null; }
-      document.getElementById("dbSub").textContent = "মাইক মিটার বন্ধ আছে।";
-      setDot("micDot", "");
-      return;
-    }
+  // টর্চ / ফ্ল্যাশলাইট
+  async function toggleTorch() {
     try {
-      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      micCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const src = micCtx.createMediaStreamSource(micStream);
-      const analyser = micCtx.createAnalyser();
-      analyser.fftSize = 256;
-      src.connect(analyser);
-      const data = new Uint8Array(analyser.frequencyBinCount);
-      setDot("micDot", "ok");
-      document.getElementById("dbSub").textContent = "লাইভ শব্দ মাত্রা মাপা হচ্ছে।";
-      const loop = () => {
-        analyser.getByteTimeDomainData(data);
-        let sum = 0;
-        for (let i = 0; i < data.length; i++) {
-          const v = (data[i] - 128) / 128;
-          sum += v * v;
+      if (!torchOn) {
+        torchStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        const track = torchStream.getVideoTracks()[0];
+        await track.applyConstraints({ advanced: [{ torch: true }] });
+        torchOn = true;
+        showAnswer("ফ্ল্যাশলাইট (টর্চ) চালু করা হয়েছে।", true);
+      } else {
+        if (torchStream) {
+          const track = torchStream.getVideoTracks()[0];
+          await track.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
+          torchStream.getTracks().forEach((t) => t.stop());
+          torchStream = null;
         }
-        const rms = Math.sqrt(sum / data.length);
-        const db = Math.max(0, Math.min(100, Math.round(20 * Math.log10(rms + 1e-6) + 90)));
-        document.getElementById("dbVal").textContent = `${db} dB`;
-        document.getElementById("dbBar").style.width = `${db}%`;
-        micRaf = requestAnimationFrame(loop);
-      };
-      loop();
-    } catch (err) {
-      document.getElementById("dbSub").textContent = `মাইক ব্লক: ${err.message}`;
-      setDot("micDot", "err");
-    }
-  }
-
-  function stopHeartRateScan() {
-    hrRunning = false;
-    if (hrStream) {
-      const track = hrStream.getVideoTracks()[0];
-      if (track?.getCapabilities?.().torch) {
-        track.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
+        torchOn = false;
+        showAnswer("ফ্ল্যাশলাইট (টর্চ) বন্ধ করা হয়েছে।", true);
       }
-      hrStream.getTracks().forEach((t) => t.stop());
-      hrStream = null;
-    }
-  }
-
-  async function startHeartRateScan() {
-    stopHeartRateScan();
-    const hrVal = document.getElementById("hrVal");
-    const hrSub = document.getElementById("hrSub");
-    const hrBar = document.getElementById("hrBar");
-
-    try {
-      hrStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "environment" },
-        audio: false
-      });
-      const track = hrStream.getVideoTracks()[0];
-      const caps = track.getCapabilities ? track.getCapabilities() : {};
-      if (caps.torch) {
-        await track.applyConstraints({ advanced: [{ torch: true }] }).catch(() => {});
-      }
-
-      const video = document.createElement("video");
-      video.srcObject = hrStream;
-      video.muted = true;
-      await video.play();
-
-      const canvas = document.createElement("canvas");
-      canvas.width = 40;
-      canvas.height = 40;
-      const ctx = canvas.getContext("2d", { willReadFrequently: true });
-
-      hrRunning = true;
-      const samples = [];
-      const durationMs = 10000;
-      const start = performance.now();
-      hrVal.textContent = "মাপা হচ্ছে...";
-      hrSub.textContent = "আপনার আঙুল ক্যামেরা লেন্স ও ফ্ল্যাশে স্থির করে রাখুন (১০ সেকেন্ড)...";
-      setDot("hrDot", "ok");
-
-      while (hrRunning && performance.now() - start < durationMs) {
-        ctx.drawImage(video, 0, 0, 40, 40);
-        const frame = ctx.getImageData(0, 0, 40, 40).data;
-        let rSum = 0;
-        for (let i = 0; i < frame.length; i += 4) rSum += frame[i];
-        samples.push({ t: performance.now(), r: rSum / 1600 });
-        const pct = Math.min(100, Math.round(((performance.now() - start) / durationMs) * 100));
-        hrBar.style.width = `${pct}%`;
-        await new Promise((r) => setTimeout(r, 60));
-      }
-
-      stopHeartRateScan();
-      if (samples.length < 30) {
-        hrVal.textContent = "বাতিল";
-        hrSub.textContent = "পর্যাপ্ত ডেটা সংগ্রহ হয়নি। আবার চেষ্টা করুন।";
-        return;
-      }
-
-      const mean = samples.reduce((a, b) => a + b.r, 0) / samples.length;
-      if (mean < 60) {
-        hrVal.textContent = "আঙুল মেলেনি";
-        hrSub.textContent = "ক্যামেরার ওপর আঙুল ঠিকমতো রাখা হয়নি (আলো কম)।";
-        setDot("hrDot", "err");
-        return;
-      }
-
-      let peaks = [];
-      for (let i = 2; i < samples.length - 2; i++) {
-        const cur = samples[i].r;
-        if (
-          cur > samples[i - 1].r &&
-          cur > samples[i + 1].r &&
-          cur > samples[i - 2].r &&
-          cur > samples[i + 2].r
-        ) {
-          if (peaks.length === 0 || samples[i].t - peaks[peaks.length - 1] > 380) {
-            peaks.push(samples[i].t);
-          }
-        }
-      }
-
-      if (peaks.length < 3) {
-        hrVal.textContent = "অস্পষ্ট";
-        hrSub.textContent = "পালস স্পষ্ট ধরা যায়নি। আঙুল স্থির রেখে আবার মাপুন।";
-        setDot("hrDot", "err");
-        return;
-      }
-
-      const intervals = [];
-      for (let i = 1; i < peaks.length; i++) intervals.push(peaks[i] - peaks[i - 1]);
-      const avgMs = intervals.reduce((a, b) => a + b, 0) / intervals.length;
-      const bpm = Math.round(60000 / avgMs);
-      hrVal.textContent = `${bpm} BPM`;
-      hrSub.textContent = "সোর্স: বর্তমান ব্যবহারকারীর আঙুল (লাইভ ক্যামেরা PPG রিডিং)।";
-      say(`আপনার লাইভ হার্ট রেট ${bpm} বিপিএম।`);
-    } catch (err) {
-      stopHeartRateScan();
-      hrVal.textContent = "ক্যামেরা ব্লক";
-      hrSub.textContent = `কারণ: ${err.message}`;
-      setDot("hrDot", "err");
-    }
-  }
-
-  function showPhoto(url, info) {
-    const img = document.getElementById("capturedPhoto");
-    const dl = document.getElementById("downloadLink");
-    img.src = url;
-    img.classList.remove("hidden");
-    dl.href = url;
-    dl.classList.remove("hidden");
-    document.getElementById("camStatus").textContent = info;
-    setDot("camDot", "ok");
-  }
-
-  document.getElementById("nativeCameraInput").addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    showPhoto(URL.createObjectURL(file), `ছবি তোলা হয়েছে: ${file.name} (${Math.round(file.size / 1024)} KB)`);
-  });
-
-  async function toggleLiveCam() {
-    const video = document.getElementById("camVideo");
-    const status = document.getElementById("camStatus");
-    if (liveStream) {
-      liveStream.getTracks().forEach((t) => t.stop());
-      liveStream = null;
-      video.classList.add("hidden");
-      status.textContent = "লাইভ প্রিভিউ বন্ধ করা হয়েছে।";
-      return;
-    }
-    try {
-      liveStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "environment" },
-        audio: false
-      });
-      video.srcObject = liveStream;
-      video.classList.remove("hidden");
-      status.textContent = "লাইভ ক্যামেরা চালু আছে।";
-      setDot("camDot", "ok");
-    } catch (err) {
-      status.textContent = `লাইভ ক্যামেরা চালু হয়নি: ${err.message}`;
-      setDot("camDot", "err");
-    }
-  }
-
-  function captureFromVideo() {
-    const video = document.getElementById("camVideo");
-    const canvas = document.getElementById("camCanvas");
-    if (!liveStream || !video.videoWidth) {
-      document.getElementById("camStatus").textContent = "আগে লাইভ প্রিভিউ চালু করুন।";
-      return;
-    }
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    canvas.getContext("2d").drawImage(video, 0, 0);
-    showPhoto(canvas.toDataURL("image/jpeg", 0.92), "লাইভ প্রিভিউ থেকে আসল ছবি ক্যাপচার হয়েছে।");
-  }
-
-  function runCommand() {
-    const q = document.getElementById("cmdInput").value.trim().toLowerCase();
-    if (!q) return;
-    if (q.includes("তাপমাত্রা") || q.includes("temp")) {
-      say(latestTemp !== null ? `বর্তমান লাইভ তাপমাত্রা ${latestTemp.toFixed(1)} ডিগ্রি সেলসিয়াস।` : "আগে GPS চালু করে লাইভ তাপমাত্রা নিন।");
-    } else if (q.includes("লোকেশন") || q.includes("gps")) {
-      say(latestCoords ? `আপনার লাইভ অবস্থান: ${latestCoords.latitude.toFixed(4)}, ${latestCoords.longitude.toFixed(4)}।` : "GPS এখনো অবস্থান পায়নি।");
-    } else if (q.includes("সময়") || q.includes("time")) {
-      say(`এখন সময় ${new Date().toLocaleTimeString("bn-BD")}।`);
-    } else if (q.includes("ব্যাটারি") || q.includes("battery")) {
-      say(document.getElementById("batBadge").textContent);
-    } else {
-      say(`"${q}" কমান্ডটি গৃহীত হয়েছে। লাইভ সেন্সরগুলো চালু আছে।`);
-    }
-  }
-
-  startGpsTracking();
-</script>
-</body>
-</html>
+    } catch (e
