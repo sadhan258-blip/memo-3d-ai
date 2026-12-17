@@ -52,7 +52,7 @@ jobs:
           npx cap sync android
 
           MANIFEST="android/app/src/main/AndroidManifest.xml"
-          sed -i '/<manifest/a \    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />' "$MANIFEST"
+          sed -i '/<manifest/a \    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />' "$MANIFEST"
 
           MAIN_ACT="android/app/src/main/java/com/sadhan/memo3dai/MainActivity.java"
           cat << 'EOF' > "$MAIN_ACT"
@@ -63,11 +63,12 @@ jobs:
           import android.content.pm.PackageManager;
           import android.media.AudioManager;
           import android.os.Bundle;
+          import android.webkit.GeolocationPermissions;
           import android.webkit.PermissionRequest;
-          import android.webkit.WebChromeClient;
           import androidx.core.app.ActivityCompat;
           import androidx.core.content.ContextCompat;
           import com.getcapacitor.BridgeActivity;
+          import com.getcapacitor.BridgeWebChromeClient;
 
           public class MainActivity extends BridgeActivity {
               private static final int PERMISSION_REQUEST_CODE = 1001;
@@ -76,15 +77,17 @@ jobs:
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
 
-                  requestMediaPermissionsIfNeeded();
+                  requestRuntimePermissionsIfNeeded();
                   configureSpeakerAudio();
-                  configureWebViewPermissions();
+                  configureWebView();
               }
 
-              private void requestMediaPermissionsIfNeeded() {
+              private void requestRuntimePermissionsIfNeeded() {
                   String[] neededPermissions = new String[]{
                       Manifest.permission.RECORD_AUDIO,
-                      Manifest.permission.CAMERA
+                      Manifest.permission.CAMERA,
+                      Manifest.permission.ACCESS_FINE_LOCATION,
+                      Manifest.permission.ACCESS_COARSE_LOCATION
                   };
 
                   boolean missingPermission = false;
@@ -108,13 +111,18 @@ jobs:
                   }
               }
 
-              private void configureWebViewPermissions() {
+              private void configureWebView() {
                   if (this.bridge != null && this.bridge.getWebView() != null) {
                       this.bridge.getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
-                      this.bridge.getWebView().setWebChromeClient(new WebChromeClient() {
+                      this.bridge.getWebView().setWebChromeClient(new BridgeWebChromeClient(this.bridge) {
                           @Override
                           public void onPermissionRequest(final PermissionRequest request) {
                               runOnUiThread(() -> request.grant(request.getResources()));
+                          }
+
+                          @Override
+                          public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                              callback.invoke(origin, true, false);
                           }
                       });
                   }
