@@ -2,19 +2,20 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>JARVIS // Sleek HUD</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>J.A.R.V.I.S. // OMNI v7.0</title>
 <style>
   :root {
-    --bg: #070b14;
-    --panel: rgba(16, 24, 40, 0.92);
-    --panel-2: rgba(23, 35, 58, 0.92);
-    --border: rgba(125, 211, 252, 0.22);
-    --cyan: #38bdf8;
-    --mint: #34d399;
-    --coral: #fb7185;
-    --text: #f1f5f9;
+    --bg: #050a12;
+    --panel: rgba(12, 22, 38, 0.92);
+    --panel-2: rgba(18, 32, 54, 0.95);
+    --border: rgba(125, 211, 252, 0.28);
+    --blue: #38bdf8;
+    --bright-blue: #7dd3fc;
+    --white: #f8fafc;
     --muted: #94a3b8;
+    --ok: #38bdf8;
+    --warn: #f43f5e;
   }
 
   * {
@@ -22,131 +23,209 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  body {
+  html, body {
     margin: 0;
-    min-height: 100vh;
-    padding: 14px;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    color: var(--text);
+    padding: 0;
+    min-height: 100%;
     background:
-      radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.16), transparent 42%),
-      radial-gradient(circle at 90% 18%, rgba(52, 211, 153, 0.12), transparent 40%),
-      radial-gradient(circle at 50% 100%, rgba(251, 113, 133, 0.10), transparent 45%),
+      radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.20), transparent 46%),
+      radial-gradient(circle at 85% 10%, rgba(248, 250, 252, 0.08), transparent 35%),
       var(--bg);
+    color: var(--white);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
 
-  .wrap {
+  .app {
     max-width: 540px;
     margin: 0 auto;
+    padding: 12px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
   }
 
   /* টপ হেডার */
-  .top-card {
+  .top-bar {
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    align-items: center;
+    gap: 8px;
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 16px;
-    padding: 12px 14px;
-    backdrop-filter: blur(10px);
+    padding: 10px 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   }
 
-  .brand-title {
-    font-size: 16px;
+  .title {
+    font-size: 15px;
     font-weight: 800;
+    color: var(--bright-blue);
     letter-spacing: 0.4px;
-    color: var(--cyan);
   }
 
-  .brand-sub {
-    font-size: 11px;
-    color: var(--mint);
+  .sub {
+    font-size: 10px;
+    color: var(--muted);
     margin-top: 2px;
     font-weight: 600;
   }
 
-  .right-meta {
+  .top-right {
     text-align: right;
   }
 
-  .live-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: rgba(52, 211, 153, 0.12);
-    color: var(--mint);
-    border: 1px solid rgba(52, 211, 153, 0.35);
-  }
-
-  .dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--mint);
-  }
-
-  .clock-txt {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 4px;
-  }
-
-  /* মূল বড় ডিসপ্লে */
-  .screen-card {
-    background: var(--panel);
-    border: 1px solid rgba(56, 189, 248, 0.4);
-    border-radius: 18px;
-    padding: 16px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-  }
-
-  .screen-head {
+  .badges {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    gap: 6px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
   }
 
-  .screen-tag {
+  .badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: var(--bright-blue);
+  }
+
+  .clock {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  /* হলোগ্রাম রোবট অবতার */
+  .holo-box {
+    position: relative;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .avatar-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--white);
+    border: 1px solid rgba(125, 211, 252, 0.5);
+    border-radius: 999px;
+    padding: 5px 10px;
     font-size: 11px;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    color: var(--cyan);
+    cursor: pointer;
+    z-index: 4;
   }
 
-  #out {
-    font-size: 18px;
-    line-height: 1.55;
+  .holo-ring {
+    position: relative;
+    width: 156px;
+    height: 156px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(125, 211, 252, 0.65);
+    box-shadow: 0 0 26px rgba(56, 189, 248, 0.28), inset 0 0 18px rgba(56, 189, 248, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.22), rgba(5, 10, 18, 0.96));
+  }
+
+  .holo-ring.active-wave {
+    border-color: var(--white);
+    box-shadow: 0 0 36px rgba(125, 211, 252, 0.65), inset 0 0 24px rgba(56, 189, 248, 0.35);
+  }
+
+  #avatarImg {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    object-fit: cover;
+    filter: contrast(1.08) brightness(1.04);
+  }
+
+  .holo-caption {
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--bright-blue);
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+
+  /* বড় উত্তর ও লাইভ ডিসপ্লে */
+  .display-card {
+    background: var(--panel);
+    border: 1.5px solid rgba(125, 211, 252, 0.45);
+    border-radius: 18px;
+    padding: 14px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+  }
+
+  .display-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  }
+
+  .display-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--bright-blue);
+    letter-spacing: 0.5px;
+  }
+
+  .mini-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  #output {
+    font-size: 17px;
+    line-height: 1.52;
     font-weight: 600;
-    color: #ffffff;
-    min-height: 84px;
+    color: var(--white);
+    min-height: 78px;
     white-space: pre-line;
   }
 
-  #pic {
-    width: 100%;
-    max-height: 220px;
-    object-fit: cover;
-    border-radius: 12px;
-    margin-top: 12px;
-    border: 1px solid var(--border);
+  /* স্ক্যানার বক্স */
+  .scanner-box {
+    margin-top: 10px;
+    background: #04080f;
+    border: 1px solid rgba(125, 211, 252, 0.35);
+    border-radius: 14px;
+    padding: 10px;
     display: none;
   }
 
-  /* অ্যাকশন বাটন গ্রিড */
-  .grid-btns {
+  .scanner-box.open {
+    display: block;
+  }
+
+  video, #scanPreview {
+    width: 100%;
+    max-height: 210px;
+    border-radius: 10px;
+    background: #000;
+    object-fit: cover;
+  }
+
+  /* বাটন গ্রিড */
+  .grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
@@ -154,49 +233,46 @@
 
   button, label.btn {
     appearance: none;
-    border: 1px solid transparent;
+    border: 1px solid rgba(125, 211, 252, 0.35);
+    background: var(--panel-2);
+    color: var(--white);
     border-radius: 12px;
-    padding: 11px 10px;
-    font-size: 13px;
+    padding: 10px 8px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    transition: transform 0.12s ease, opacity 0.15s ease;
+    gap: 5px;
+    text-align: center;
   }
 
   button:active, label.btn:active {
     transform: scale(0.97);
   }
 
-  .b-cyan {
-    background: rgba(56, 189, 248, 0.16);
-    color: #e0f2fe;
-    border-color: rgba(56, 189, 248, 0.45);
+  .btn-blue {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: var(--blue);
+    color: var(--white);
   }
 
-  .b-mint {
-    background: rgba(52, 211, 153, 0.16);
-    color: #d1fae5;
-    border-color: rgba(52, 211, 153, 0.45);
-  }
-
-  .b-coral {
-    background: rgba(251, 113, 133, 0.16);
-    color: #ffe4e6;
-    border-color: rgba(251, 113, 133, 0.45);
-  }
-
-  .b-solid-cyan {
-    background: var(--cyan);
-    color: #061322;
+  .btn-white {
+    background: var(--white);
+    color: #050a12;
+    border-color: var(--white);
     font-weight: 800;
   }
 
-  /* কমান্ড ইনপুট বার */
-  .input-card {
+  .btn-dark {
+    background: rgba(15, 23, 42, 0.95);
+    border-color: rgba(148, 163, 184, 0.35);
+    color: var(--bright-blue);
+  }
+
+  /* নিচের কমান্ড বার */
+  .cmd-row {
     display: flex;
     gap: 8px;
     background: var(--panel);
@@ -205,93 +281,134 @@
     padding: 8px;
   }
 
-  input[type="text"] {
+  #cmdInput {
     flex: 1;
     min-width: 0;
-    background: var(--panel-2);
-    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: #060d18;
+    border: 1px solid rgba(125, 211, 252, 0.3);
     border-radius: 11px;
-    padding: 11px 12px;
-    color: #ffffff;
+    padding: 10px 12px;
+    color: var(--white);
     font-size: 14px;
     outline: none;
   }
 
-  input[type="text"]::placeholder {
+  #cmdInput::placeholder {
     color: var(--muted);
-  }
-
-  input[type="text"]:focus {
-    border-color: var(--cyan);
   }
 </style>
 </head>
 <body>
 
-<div class="wrap">
+<input id="avatarFile" type="file" accept="image/*" style="display:none;" />
+<input id="scanFile" type="file" accept="image/*" capture="environment" style="display:none;" />
+
+<div class="app">
   <!-- হেডার -->
-  <div class="top-card">
+  <div class="top-bar">
     <div>
-      <div class="brand-title">J.A.R.V.I.S. HUD</div>
-      <div class="brand-sub" id="topStatus">সিস্টেম চালু হচ্ছে...</div>
+      <div class="title">J.A.R.V.I.S. // OMNI v7.0</div>
+      <div class="sub" id="sysStatus">JS সচল হচ্ছে...</div>
     </div>
-    <div class="right-meta">
-      <div class="live-pill"><span class="dot"></span><span id="netTxt">অনলাইন</span></div>
-      <div class="clock-txt" id="clockTxt">--:--:--</div>
+    <div class="top-right">
+      <div class="badges">
+        <span class="badge" id="netBadge">নেট: চেক...</span>
+        <span class="badge" id="batBadge">ব্যাটারি: --%</span>
+      </div>
+      <div class="clock" id="clockTxt">--:--:--</div>
     </div>
   </div>
 
-  <!-- বড় ডিসপ্লে -->
-  <div class="screen-card">
-    <div class="screen-head">
-      <span class="screen-tag">লাইভ ডিসপ্লে</span>
-      <button class="b-mint" style="padding:5px 10px;font-size:11px;border-radius:999px;" id="btnSpeak">🔊 শুনুন</button>
+  <!-- হলোগ্রাম রোবট -->
+  <div class="holo-box">
+    <button class="avatar-btn" id="btnAvatar">🔄 অবতার</button>
+    <div class="holo-ring" id="holoRing">
+      <img id="avatarImg" alt="হলোগ্রাম রোবট" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='35%25' r='60%25'%3E%3Cstop offset='0%25' stop-color='%237dd3fc' stop-opacity='0.35'/%3E%3Cstop offset='100%25' stop-color='%23050a12' stop-opacity='0.95'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='100' cy='100' r='94' fill='url(%23g)' stroke='%2338bdf8' stroke-width='2.5'/%3E%3Ccircle cx='100' cy='100' r='82' fill='none' stroke='%23f8fafc' stroke-width='0.8' stroke-dasharray='5 5' opacity='0.55'/%3E%3Crect x='62' y='52' width='76' height='78' rx='26' fill='%230b192c' stroke='%237dd3fc' stroke-width='2.5'/%3E%3Crect x='48' y='74' width='12' height='34' rx='5' fill='%2338bdf8'/%3E%3Crect x='140' y='74' width='12' height='34' rx='5' fill='%2338bdf8'/%3E%3Cline x1='100' y1='26' x2='100' y2='52' stroke='%23f8fafc' stroke-width='2.5'/%3E%3Ccircle cx='100' cy='23' r='5' fill='%2338bdf8'/%3E%3Cellipse cx='82' cy='86' rx='10' ry='6' fill='%23050a12' stroke='%2338bdf8' stroke-width='1.5'/%3E%3Cellipse cx='118' cy='86' rx='10' ry='6' fill='%23050a12' stroke='%2338bdf8' stroke-width='1.5'/%3E%3Ccircle cx='82' cy='86' r='3.5' fill='%23f8fafc'/%3E%3Ccircle cx='118' cy='86' r='3.5' fill='%23f8fafc'/%3E%3Cpath d='M78 110 Q100 120 122 110' fill='none' stroke='%237dd3fc' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M54 166 Q100 138 146 166' fill='none' stroke='%2338bdf8' stroke-width='2.5'/%3E%3C/svg%3E" />
     </div>
-    <div id="out">সবকিছু প্রস্তুত। নিচের যেকোনো বাটনে চাপ দিন অথবা কিছু লিখে চালান চাপুন।</div>
-    <img id="pic" alt="তোলা ছবি" />
+    <div class="holo-caption" id="holoCaption">HOLOGRAM ROBOT // READY</div>
   </div>
 
-  <!-- কুইক বাটন -->
-  <div class="grid-btns">
-    <button class="b-mint" id="btnTime">🕒 সময়</button>
-    <button class="b-cyan" id="btnBat">🔋 ব্যাটারি</button>
-    <button class="b-mint" id="btnGps">📍 GPS ও তাপ</button>
-    <button class="b-coral" id="btnTorch">🔦 টর্চ</button>
-    <label class="btn b-coral" for="camFile">📷 ছবি</label>
-    <input id="camFile" type="file" accept="image/*" capture="environment" style="display:none;" />
-    <button class="b-cyan" id="btnClear">↺ পরিষ্কার</button>
+  <!-- বড় ডিসপ্লে ও স্ক্যানার -->
+  <div class="display-card">
+    <div class="display-head">
+      <span class="display-label">AI LIVE RESPONSE // স্ক্রিন</span>
+      <div class="mini-actions">
+        <button class="btn-blue" style="padding:5px 9px;font-size:11px;" id="btnSpeak">🔊 শুনুন</button>
+        <button class="btn-dark" style="padding:5px 9px;font-size:11px;" id="btnStop">■ থামুন</button>
+      </div>
+    </div>
+
+    <div id="output">সিস্টেম প্রস্তুত। নিচের বাটন চাপুন, স্ক্যানার চালু করুন, অথবা প্রশ্ন/কমান্ড লিখুন।</div>
+
+    <div class="scanner-box" id="scannerBox">
+      <video id="camVideo" playsinline autoplay muted></video>
+      <img id="scanPreview" alt="স্ক্যান ছবি" style="display:none;margin-top:8px;" />
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+        <button class="btn-blue" id="btnSnapScan">📸 স্ক্যান ক্যাপচার</button>
+        <button class="btn-dark" id="btnCloseScan">✕ বন্ধ করুন</button>
+      </div>
+    </div>
   </div>
 
-  <!-- কমান্ড বক্স -->
-  <div class="input-card">
-    <input id="qInput" type="text" placeholder="লিখুন: সময়, ব্যাটারি, তাপমাত্রা, টর্চ বা যেকোনো প্রশ্ন..." />
-    <button class="b-solid-cyan" id="btnRun">চালান ›</button>
+  <!-- বাটন গ্রিড -->
+  <div class="grid">
+    <button class="btn-blue" id="btnScan">🔍 স্ক্যানার</button>
+    <button class="btn-blue" id="btnGps">📍 GPS ও তাপ</button>
+    <button class="btn-blue" id="btnTime">🕒 সময়</button>
+    <button class="btn-dark" id="btnBat">🔋 ব্যাটারি</button>
+    <button class="btn-dark" id="btnTorch">🔦 টর্চ</button>
+    <button class="btn-dark" id="btnClear">↺ পরিষ্কার</button>
+  </div>
+
+  <!-- কমান্ড ইনপুট -->
+  <div class="cmd-row">
+    <button class="btn-dark" style="padding:0 12px;font-size:16px;" id="btnMic">🎤</button>
+    <input id="cmdInput" type="text" placeholder="লিখুন: স্ক্যানার, GPS, সময়, ডাউনলোড https://... বা প্রশ্ন" />
+    <button class="btn-white" id="btnRun">চালান ›</button>
   </div>
 </div>
 
+<canvas id="workCanvas" style="display:none;"></canvas>
+
 <script>
 (function() {
-  var outEl = document.getElementById("out");
-  var topEl = document.getElementById("topStatus");
+  var outEl = document.getElementById("output");
+  var sysEl = document.getElementById("sysStatus");
   var clockEl = document.getElementById("clockTxt");
-  var netEl = document.getElementById("netTxt");
-  var picEl = document.getElementById("pic");
-  var lastMsg = "";
-  var torchStream = null;
-  var torchState = false;
+  var netEl = document.getElementById("netBadge");
+  var batEl = document.getElementById("batBadge");
+  var ringEl = document.getElementById("holoRing");
+  var capEl = document.getElementById("holoCaption");
+  var avatarImg = document.getElementById("avatarImg");
+  var scannerBox = document.getElementById("scannerBox");
+  var camVideo = document.getElementById("camVideo");
+  var scanPreview = document.getElementById("scanPreview");
+  var workCanvas = document.getElementById("workCanvas");
 
-  window.onerror = function(msg, url, line) {
+  var lastMsg = "";
+  var camStream = null;
+  var torchOn = false;
+
+  window.onerror = function(msg, src, line) {
     outEl.textContent = "ত্রুটি (লাইন " + line + "): " + msg;
   };
 
-  function show(msg, speakIt) {
+  function show(msg, speak) {
     lastMsg = String(msg);
     outEl.textContent = lastMsg;
-    if (speakIt && window.speechSynthesis) {
+    if (speak && window.speechSynthesis) {
       try {
         window.speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(lastMsg);
         u.lang = "bn-BD";
+        u.onstart = function() {
+          ringEl.classList.add("active-wave");
+          capEl.textContent = "HOLOGRAM ROBOT // SPEAKING";
+        };
+        u.onend = function() {
+          ringEl.classList.remove("active-wave");
+          capEl.textContent = "HOLOGRAM ROBOT // READY";
+        };
         window.speechSynthesis.speak(u);
       } catch (e) {}
     }
@@ -299,44 +416,182 @@
 
   function tick() {
     var d = new Date();
-    var isOnline = navigator.onLine;
-    topEl.textContent = "সিস্টেম সচল • রেডি";
-    netEl.textContent = isOnline ? "অনলাইন" : "অফলাইন";
-    clockEl.textContent = d.toLocaleTimeString("bn-BD");
+    sysEl.textContent = "SYSTEM ONLINE // READY";
+    netEl.textContent = navigator.onLine ? "নেট: সচল" : "নেট: অফলাইন";
+    clockEl.textContent = d.toLocaleTimeString("bn-BD") + " // " + d.toLocaleDateString("bn-BD");
   }
   tick();
   setInterval(tick, 1000);
 
+  if (navigator.getBattery) {
+    navigator.getBattery().then(function(b) {
+      function updBat() {
+        batEl.textContent = "ব্যাটারি: " + Math.round(b.level * 100) + "%";
+      }
+      updBat();
+      b.addEventListener("levelchange", updBat);
+      b.addEventListener("chargingchange", updBat);
+    }).catch(function() {});
+  }
+
+  // সেভ করা অবতার লোড
+  try {
+    var savedAv = localStorage.getItem("jarvis_robot_avatar");
+    if (savedAv) avatarImg.src = savedAv;
+  } catch (e) {}
+
+  document.getElementById("btnAvatar").onclick = function() {
+    document.getElementById("avatarFile").click();
+  };
+
+  document.getElementById("avatarFile").onchange = function(e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function() {
+      avatarImg.src = r.result;
+      try { localStorage.setItem("jarvis_robot_avatar", r.result); } catch (err) {}
+      show("হলোগ্রাম অবতার আপডেট হয়েছে।", true);
+    };
+    r.readAsDataURL(f);
+  };
+
+  // স্ক্যানার (লাইভ ক্যামেরা + ফ্রেম বিশ্লেষণ)
+  function startScanner() {
+    scannerBox.classList.add("open");
+    scanPreview.style.display = "none";
+    camVideo.style.display = "block";
+    show("স্ক্যানার চালু হচ্ছে... সামনে কোনো বস্তু বা লেখা ধরুন।");
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      document.getElementById("scanFile").click();
+      return;
+    }
+
+    stopCameraOnly();
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" } },
+      audio: false
+    }).then(function(stream) {
+      camStream = stream;
+      camVideo.srcObject = stream;
+      show("স্ক্যানার সচল। স্পষ্টভাবে ধরে 'স্ক্যান ক্যাপচার' চাপুন।", true);
+    }).catch(function() {
+      show("লাইভ ক্যামেরা খোলা যায়নি, ছবি নির্বাচন/ক্যাপচার মোড খোলা হচ্ছে...");
+      document.getElementById("scanFile").click();
+    });
+  }
+
+  function stopCameraOnly() {
+    if (camStream) {
+      try {
+        camStream.getTracks().forEach(function(t) { t.stop(); });
+      } catch (e) {}
+      camStream = null;
+    }
+    torchOn = false;
+  }
+
+  function analyzeImageElement(imgOrVideo, label) {
+    var w = imgOrVideo.videoWidth || imgOrVideo.naturalWidth || 320;
+    var h = imgOrVideo.videoHeight || imgOrVideo.naturalHeight || 240;
+    if (!w || !h) return;
+    workCanvas.width = 120;
+    workCanvas.height = 90;
+    var ctx = workCanvas.getContext("2d");
+    ctx.drawImage(imgOrVideo, 0, 0, 120, 90);
+    var data = ctx.getImageData(0, 0, 120, 90).data;
+
+    var rSum = 0, gSum = 0, bSum = 0, lumSum = 0;
+    var pxCount = data.length / 4;
+    for (var i = 0; i < data.length; i += 4) {
+      var r = data[i], g = data[i + 1], b = data[i + 2];
+      rSum += r; gSum += g; bSum += b;
+      lumSum += (0.299 * r + 0.587 * g + 0.114 * b);
+    }
+
+    var avgR = Math.round(rSum / pxCount);
+    var avgG = Math.round(gSum / pxCount);
+    var avgB = Math.round(bSum / pxCount);
+    var avgLum = Math.round(lumSum / pxCount);
+
+    var lightDesc = avgLum < 55 ? "খুব অন্ধকার / কম আলো" : (avgLum > 190 ? "খুব উজ্জ্বল আলো" : "স্বাভাবিক আলো");
+    var domColor = (avgR >= avgG && avgR >= avgB) ? "লালচে/উষ্ণ আভা" : ((avgG >= avgR && avgG >= avgB) ? "সবুজ/প্রাকৃতিক আভা" : "নীলচে/ঠান্ডা আভা");
+
+    show(
+      "স্ক্যান রিপোর্ট (" + label + "):\n" +
+      "• রেজোলিউশন: " + w + "x" + h + "\n" +
+      "• আলোর মাত্রা: " + lightDesc + " (" + avgLum + "/255)\n" +
+      "• প্রধান রঙের আভা: " + domColor + " (RGB: " + avgR + "," + avgG + "," + avgB + ")",
+      true
+    );
+  }
+
+  document.getElementById("btnScan").onclick = startScanner;
+
+  document.getElementById("btnSnapScan").onclick = function() {
+    if (!camStream || !camVideo.videoWidth) {
+      document.getElementById("scanFile").click();
+      return;
+    }
+    var c = document.createElement("canvas");
+    c.width = camVideo.videoWidth;
+    c.height = camVideo.videoHeight;
+    c.getContext("2d").drawImage(camVideo, 0, 0);
+    var dataUrl = c.toDataURL("image/jpeg", 0.85);
+    scanPreview.src = dataUrl;
+    scanPreview.style.display = "block";
+    camVideo.style.display = "none";
+    analyzeImageElement(camVideo, "লাইভ ফ্রেম");
+    stopCameraOnly();
+  };
+
+  document.getElementById("scanFile").onchange = function(e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    scannerBox.classList.add("open");
+    camVideo.style.display = "none";
+    var reader = new FileReader();
+    reader.onload = function() {
+      scanPreview.src = reader.result;
+      scanPreview.style.display = "block";
+      var tempImg = new Image();
+      tempImg.onload = function() {
+        analyzeImageElement(tempImg, f.name || "ছবি");
+      };
+      tempImg.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+  };
+
+  document.getElementById("btnCloseScan").onclick = function() {
+    stopCameraOnly();
+    scannerBox.classList.remove("open");
+    show("স্ক্যানার বন্ধ করা হয়েছে।");
+  };
+
+  // সময়, ব্যাটারি, GPS ও তাপমাত্রা, টর্চ
   document.getElementById("btnTime").onclick = function() {
     var d = new Date();
-    show("এখন সময়: " + d.toLocaleTimeString("bn-BD") + "\nতারিখ: " + d.toLocaleDateString("bn-BD"), true);
+    show("বর্তমান সময়: " + d.toLocaleTimeString("bn-BD") + "\nতারিখ: " + d.toLocaleDateString("bn-BD"), true);
   };
 
   document.getElementById("btnBat").onclick = function() {
-    if (!navigator.getBattery) {
-      show("এই ডিভাইসে ব্যাটারি তথ্য পড়ার সুবিধা নেই।");
-      return;
-    }
-    navigator.getBattery().then(function(b) {
-      var pct = Math.round(b.level * 100);
-      show("ব্যাটারি: " + pct + "% (" + (b.charging ? "চার্জ হচ্ছে" : "চার্জ হচ্ছে না") + ")", true);
-    }).catch(function(err) {
-      show("ব্যাটারি তথ্য আনা যায়নি: " + err.message);
-    });
+    show(batEl.textContent, true);
   };
 
   document.getElementById("btnGps").onclick = function() {
     if (!navigator.geolocation) {
-      show("এই ডিভাইসে GPS সাপোর্ট নেই।");
+      show("এই ডিভাইসে GPS নেই।");
       return;
     }
-    show("GPS ও আবহাওয়া খোঁজা হচ্ছে...");
+    show("GPS ও তাপমাত্রা খোঁজা হচ্ছে...");
     navigator.geolocation.getCurrentPosition(
       function(pos) {
         var lat = pos.coords.latitude;
         var lon = pos.coords.longitude;
-        var url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=temperature_2m";
-        fetch(url)
+        var u = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=temperature_2m";
+        fetch(u)
           .then(function(r) { return r.json(); })
           .then(function(j) {
             var temp = (j && j.current && typeof j.current.temperature_2m === "number")
@@ -345,11 +600,11 @@
             show("অবস্থান: " + lat.toFixed(4) + ", " + lon.toFixed(4) + "\nতাপমাত্রা: " + temp, true);
           })
           .catch(function(e) {
-            show("অবস্থান: " + lat.toFixed(4) + ", " + lon.toFixed(4) + "\nতাপমাত্রা আনা যায়নি: " + e.message);
+            show("অবস্থান: " + lat.toFixed(4) + ", " + lon.toFixed(4) + "\nতাপমাত্রা ত্রুটি: " + e.message);
           });
       },
       function(err) {
-        show("GPS পাওয়া যায়নি: " + err.message + "\nLocation চালু ও পারমিশন Allow করুন।");
+        show("GPS পাওয়া যায়নি: " + err.message);
       },
       { enableHighAccuracy: true, timeout: 15000 }
     );
@@ -360,82 +615,138 @@
       show("টর্চ কন্ট্রোল সমর্থিত নয়।");
       return;
     }
-    if (!torchState) {
+    if (!torchOn) {
       navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
         .then(function(stream) {
-          torchStream = stream;
+          camStream = stream;
           var track = stream.getVideoTracks()[0];
           if (track && track.applyConstraints) {
             return track.applyConstraints({ advanced: [{ torch: true }] });
           }
         })
         .then(function() {
-          torchState = true;
-          show("টর্চ জ্বালানো হয়েছে।", true);
+          torchOn = true;
+          show("টর্চ চালু হয়েছে।", true);
         })
         .catch(function(e) {
           show("টর্চ চালু হয়নি: " + e.message);
         });
     } else {
-      if (torchStream) {
-        torchStream.getTracks().forEach(function(t) { t.stop(); });
-        torchStream = null;
-      }
-      torchState = false;
+      stopCameraOnly();
       show("টর্চ বন্ধ করা হয়েছে।", true);
     }
-  };
-
-  document.getElementById("camFile").onchange = function(e) {
-    var f = e.target.files && e.target.files[0];
-    if (!f) return;
-    picEl.src = URL.createObjectURL(f);
-    picEl.style.display = "block";
-    show("ছবি তোলা হয়েছে: " + f.name, true);
   };
 
   document.getElementById("btnSpeak").onclick = function() {
     show(lastMsg || "বলবার মতো কিছু নেই।", true);
   };
 
+  document.getElementById("btnStop").onclick = function() {
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    ringEl.classList.remove("active-wave");
+    capEl.textContent = "HOLOGRAM ROBOT // READY";
+  };
+
   document.getElementById("btnClear").onclick = function() {
-    picEl.style.display = "none";
-    picEl.src = "";
+    stopCameraOnly();
+    scannerBox.classList.remove("open");
+    scanPreview.style.display = "none";
     show("স্ক্রিন পরিষ্কার করা হয়েছে।");
   };
 
-  function wikiSearch(q) {
-    show("নেটে খোঁজা হচ্ছে: " + q);
+  // ভয়েস ইনপুট
+  document.getElementById("btnMic").onclick = function() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      show("এই ডিভাইসে সরাসরি ভয়েস রিকগনিশন সাপোর্ট নেই। কিবোর্ডের মাইক বা লিখে কমান্ড দিন।");
+      return;
+    }
+    var rec = new SR();
+    rec.lang = "bn-BD";
+    rec.onstart = function() {
+      ringEl.classList.add("active-wave");
+      capEl.textContent = "HOLOGRAM ROBOT // LISTENING";
+      show("শুনছি... কথা বলুন।");
+    };
+    rec.onend = function() {
+      ringEl.classList.remove("active-wave");
+      capEl.textContent = "HOLOGRAM ROBOT // READY";
+    };
+    rec.onresult = function(ev) {
+      var spoken = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : "";
+      if (spoken) {
+        document.getElementById("cmdInput").value = spoken;
+        document.getElementById("btnRun").click();
+      }
+    };
+    rec.onerror = function(err) {
+      show("ভয়েস ত্রুটি: " + (err && err.error ? err.error : "অজানা"));
+    };
+    rec.start();
+  };
+
+  // নিরাপদ ডাউনলোড
+  function safeDownload(url) {
+    if (url.indexOf("https://") !== 0) {
+      show("নিরাপত্তার জন্য শুধু https:// লিংক ডাউনলোড করা যাবে।", true);
+      return;
+    }
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "";
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    show("সুরক্ষিত ডাউনলোড শুরু হয়েছে:\n" + url, true);
+  }
+
+  // নেট সার্চ (Wikipedia)
+  function netSearch(q) {
+    show("নেট থেকে খোঁজা হচ্ছে: " + q);
     var u = "https://bn.wikipedia.org/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(q) + "&format=json&origin=*&srlimit=1";
     fetch(u)
       .then(function(r) { return r.json(); })
       .then(function(d) {
-        var item = d && d.query && d.query.search && d.query.search[0];
-        if (!item) {
+        var first = d && d.query && d.query.search && d.query.search[0];
+        if (!first) {
           show("উইকিপিডিয়ায় কিছু পাওয়া যায়নি: " + q);
           return;
         }
-        return fetch("https://bn.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(item.title))
+        return fetch("https://bn.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(first.title))
           .then(function(r2) { return r2.json(); })
           .then(function(p) {
-            show((p.title || item.title) + ":\n" + (p.extract || "সারাংশ নেই।"), true);
+            show((p.title || first.title) + ":\n" + (p.extract || "সারাংশ পাওয়া যায়নি।"), true);
           });
       })
-      .catch(function(err) {
-        show("নেট সার্চ ত্রুটি: " + err.message);
+      .catch(function(e) {
+        show("নেট সার্চ ত্রুটি: " + e.message);
       });
   }
 
+  // কমান্ড চালান
   document.getElementById("btnRun").onclick = function() {
-    var inp = document.getElementById("qInput");
-    var txt = inp.value.trim();
-    if (!txt) {
-      show("আগে কিছু লিখুন।");
+    var inp = document.getElementById("cmdInput");
+    var raw = inp.value.trim();
+    if (!raw) {
+      show("আগে কিছু লিখুন বা কমান্ড দিন।");
       return;
     }
     inp.value = "";
-    var low = txt.toLowerCase();
-    if (low.indexOf("সময়") !== -1 || low.indexOf("time") !== -1) {
+    var low = raw.toLowerCase();
+
+    var urlMatch = raw.match(/https:\/\/\S+/i);
+    if (urlMatch && (low.indexOf("ডাউনলোড") !== -1 || low.indexOf("download") !== -1)) {
+      safeDownload(urlMatch[0]);
+      return;
+    }
+
+    if (low.indexOf("স্ক্যান") !== -1 || low.indexOf("scan") !== -1) {
+      startScanner();
+    } else if (low.indexOf("সময়") !== -1 || low.indexOf("time") !== -1) {
       document.getElementById("btnTime").click();
     } else if (low.indexOf("ব্যাটারি") !== -1 || low.indexOf("battery") !== -1) {
       document.getElementById("btnBat").click();
@@ -444,7 +755,7 @@
     } else if (low.indexOf("টর্চ") !== -1 || low.indexOf("torch") !== -1) {
       document.getElementById("btnTorch").click();
     } else {
-      wikiSearch(txt);
+      netSearch(raw);
     }
   };
 })();
