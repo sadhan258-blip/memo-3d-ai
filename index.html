@@ -2,542 +2,452 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>J.A.R.V.I.S. // OMNI HUD v7.0</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JARVIS // Sleek HUD</title>
 <style>
   :root {
-    --bg: #020810;
-    --card: rgba(7, 20, 34, 0.92);
-    --cyan: #00e5ff;
-    --red: #ff2e55;
-    --green: #00f59b;
-    --text: #e8faff;
-    --muted: #82b8cc;
+    --bg: #070b14;
+    --panel: rgba(16, 24, 40, 0.92);
+    --panel-2: rgba(23, 35, 58, 0.92);
+    --border: rgba(125, 211, 252, 0.22);
+    --cyan: #38bdf8;
+    --mint: #34d399;
+    --coral: #fb7185;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body {
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
     margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    background:
-      radial-gradient(circle at 50% 28%, rgba(0, 229, 255, 0.16), transparent 52%),
-      radial-gradient(circle at 15% 85%, rgba(255, 46, 85, 0.12), transparent 45%),
-      var(--bg);
+    min-height: 100vh;
+    padding: 14px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     color: var(--text);
-    font-family: system-ui, -apple-system, sans-serif;
-    overflow: hidden;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.16), transparent 42%),
+      radial-gradient(circle at 90% 18%, rgba(52, 211, 153, 0.12), transparent 40%),
+      radial-gradient(circle at 50% 100%, rgba(251, 113, 133, 0.10), transparent 45%),
+      var(--bg);
   }
-  .app {
+
+  .wrap {
+    max-width: 540px;
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
-    height: 100vh;
-    padding: 10px 12px 12px;
-    gap: 10px;
+    gap: 12px;
   }
 
-  /* লক স্ক্রিন (ঐচ্ছিক, ডিফল্ট খোলা) */
-  #lockScreen {
-    position: fixed;
-    inset: 0;
-    z-index: 999;
-    background: rgba(2, 6, 12, 0.96);
+  /* টপ হেডার */
+  .top-card {
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-  .lock-card {
-    width: 100%;
-    max-width: 320px;
-    background: #14070e;
-    border: 1.5px solid var(--red);
-    border-radius: 16px;
-    padding: 20px;
-    text-align: center;
-    box-shadow: 0 0 28px rgba(255, 46, 85, 0.25);
-  }
-  .lock-card input {
-    width: 100%;
-    padding: 12px;
-    margin: 12px 0;
-    font-size: 20px;
-    text-align: center;
-    letter-spacing: 6px;
-    background: #080205;
-    color: #fff;
-    border: 1px solid var(--red);
-    border-radius: 10px;
-    outline: none;
-  }
-
-  /* হেডার */
-  .header {
-    display: flex;
     justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-  .brand { font-size: 16px; font-weight: 800; color: var(--cyan); letter-spacing: 0.4px; }
-  .sub-brand { font-size: 10px; color: var(--green); margin-top: 2px; }
-  .top-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-  .pill {
-    font-size: 10px;
-    font-weight: 700;
-    padding: 4px 8px;
-    border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.2);
-    background: rgba(10, 26, 42, 0.85);
-  }
-  .p-green { color: var(--green); border-color: var(--green); }
-  .p-red { color: #fff; border-color: var(--red); background: rgba(255, 46, 85, 0.28); cursor: pointer; }
-  .clock { font-size: 10px; color: var(--muted); text-align: right; margin-top: 3px; }
-
-  /* হলোগ্রাম অবতার এলাকা */
-  .holo-stage {
-    position: relative;
-    flex: 1;
-    min-height: 190px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-  .avatar-btn {
-    position: absolute;
-    top: 4px;
-    right: 2px;
-    background: rgba(7, 26, 42, 0.9);
-    color: var(--cyan);
-    border: 1px solid var(--cyan);
-    border-radius: 999px;
-    padding: 5px 10px;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-    z-index: 5;
-  }
-  .holo-ring {
-    position: relative;
-    width: 196px;
-    height: 196px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1.5px solid rgba(0, 229, 255, 0.55);
-    box-shadow: 0 0 28px rgba(0, 229, 255, 0.22), inset 0 0 22px rgba(0, 229, 255, 0.16);
-  }
-  .holo-ring::before {
-    content: "";
-    position: absolute;
-    inset: -12px;
-    border-radius: 50%;
-    border: 1.5px dashed rgba(0, 229, 255, 0.45);
-    animation: spin 16s linear infinite;
-  }
-  .holo-ring.speaking {
-    border-color: var(--green);
-    box-shadow: 0 0 38px rgba(0, 245, 155, 0.45), inset 0 0 26px rgba(0, 245, 155, 0.25);
-    animation: pulse 0.9s ease-in-out infinite alternate;
-  }
-  .holo-ring.listening {
-    border-color: var(--red);
-    box-shadow: 0 0 38px rgba(255, 46, 85, 0.55), inset 0 0 26px rgba(255, 46, 85, 0.25);
-    animation: pulse 0.6s ease-in-out infinite alternate;
-  }
-  #avatarImg {
-    width: 174px;
-    height: 174px;
-    border-radius: 50%;
-    object-fit: cover;
-    filter: drop-shadow(0 0 12px rgba(0, 229, 255, 0.55)) contrast(1.06);
-  }
-  #avatarFallback {
-    width: 174px;
-    height: 174px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 50% 35%, rgba(0, 229, 255, 0.32), rgba(2, 16, 28, 0.92));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-  @keyframes pulse { from { transform: scale(0.98); } to { transform: scale(1.04); } }
-
-  /* বড় উত্তর ডিসপ্লে */
-  .display-box {
-    background: var(--card);
-    border: 1.5px solid var(--cyan);
+    gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
     border-radius: 16px;
     padding: 12px 14px;
-    box-shadow: 0 0 20px rgba(0, 229, 255, 0.14);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    max-height: 36vh;
+    backdrop-filter: blur(10px);
   }
-  .disp-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid rgba(0, 229, 255, 0.22);
-    padding-bottom: 6px;
-  }
-  .disp-title { font-size: 11px; font-weight: 800; color: var(--cyan); }
-  .disp-actions { display: flex; gap: 6px; }
-  .btn-sm {
-    border: none;
-    border-radius: 8px;
-    padding: 5px 10px;
-    font-size: 11px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .b-green { background: var(--green); color: #021c12; }
-  .b-red { background: var(--red); color: #fff; }
-  .b-cyan { background: var(--cyan); color: #02141e; }
 
-  #answerText {
+  .brand-title {
     font-size: 16px;
-    line-height: 1.48;
-    font-weight: 600;
-    color: #fff;
-    overflow-y: auto;
-    white-space: pre-wrap;
-    min-height: 62px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: var(--cyan);
   }
-  .status-strip {
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--mint);
+    margin-top: 2px;
+    font-weight: 600;
+  }
+
+  .right-meta {
+    text-align: right;
+  }
+
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.12);
+    color: var(--mint);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--mint);
+  }
+
+  .clock-txt {
     font-size: 11px;
     color: var(--muted);
-    border-top: 1px solid rgba(255,255,255,0.08);
-    padding-top: 6px;
-    text-align: center;
+    margin-top: 4px;
   }
 
-  /* নিচের শুধুমাত্র মাইক, টেক্সট ও চালান বার */
-  .cmd-bar {
+  /* মূল বড় ডিসপ্লে */
+  .screen-card {
+    background: var(--panel);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  .screen-head {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding-top: 2px;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
-  #micBtn {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    border: 2px solid var(--red);
-    background: rgba(255, 46, 85, 0.22);
-    color: #fff;
-    font-size: 20px;
-    display: flex;
+
+  .screen-tag {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--cyan);
+  }
+
+  #out {
+    font-size: 18px;
+    line-height: 1.55;
+    font-weight: 600;
+    color: #ffffff;
+    min-height: 84px;
+    white-space: pre-line;
+  }
+
+  #pic {
+    width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-top: 12px;
+    border: 1px solid var(--border);
+    display: none;
+  }
+
+  /* অ্যাকশন বাটন গ্রিড */
+  .grid-btns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  button, label.btn {
+    appearance: none;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    padding: 11px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
-    flex-shrink: 0;
-    box-shadow: 0 0 16px rgba(255, 46, 85, 0.35);
+    gap: 6px;
+    transition: transform 0.12s ease, opacity 0.15s ease;
   }
-  #cmdInput {
+
+  button:active, label.btn:active {
+    transform: scale(0.97);
+  }
+
+  .b-cyan {
+    background: rgba(56, 189, 248, 0.16);
+    color: #e0f2fe;
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+
+  .b-mint {
+    background: rgba(52, 211, 153, 0.16);
+    color: #d1fae5;
+    border-color: rgba(52, 211, 153, 0.45);
+  }
+
+  .b-coral {
+    background: rgba(251, 113, 133, 0.16);
+    color: #ffe4e6;
+    border-color: rgba(251, 113, 133, 0.45);
+  }
+
+  .b-solid-cyan {
+    background: var(--cyan);
+    color: #061322;
+    font-weight: 800;
+  }
+
+  /* কমান্ড ইনপুট বার */
+  .input-card {
+    display: flex;
+    gap: 8px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 8px;
+  }
+
+  input[type="text"] {
     flex: 1;
-    height: 48px;
-    background: rgba(8, 22, 36, 0.94);
-    border: 1px solid rgba(0, 229, 255, 0.45);
-    border-radius: 14px;
-    padding: 0 14px;
-    color: #fff;
+    min-width: 0;
+    background: var(--panel-2);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 11px;
+    padding: 11px 12px;
+    color: #ffffff;
     font-size: 14px;
     outline: none;
   }
-  #cmdInput::placeholder { color: #7ca5b8; }
-  #runBtn {
-    height: 48px;
-    padding: 0 18px;
-    border-radius: 14px;
-    border: none;
-    background: var(--cyan);
-    color: #021622;
-    font-size: 14px;
-    font-weight: 900;
-    cursor: pointer;
-    flex-shrink: 0;
-    box-shadow: 0 0 14px rgba(0, 229, 255, 0.35);
+
+  input[type="text"]::placeholder {
+    color: var(--muted);
   }
-  .hidden { display: none !important; }
+
+  input[type="text"]:focus {
+    border-color: var(--cyan);
+  }
 </style>
 </head>
 <body>
 
-<!-- ঐচ্ছিক PIN লক -->
-<div id="lockScreen" class="hidden">
-  <div class="lock-card">
-    <div style="color:#ff2e55;font-size:17px;font-weight:800;">🔒 J.A.R.V.I.S. LOCKED</div>
-    <div style="color:#ffb3bf;font-size:12px;margin-top:4px;">আনলক করতে PIN দিন (ডিফল্ট: 1234)</div>
-    <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••" />
-    <div id="pinErr" style="color:#ff2e55;font-size:12px;min-height:18px;"></div>
-    <button class="btn-sm b-red" style="width:100%;padding:11px;font-size:13px;" onclick="unlockApp()">আনলক করুন</button>
-  </div>
-</div>
-
-<input id="avatarPicker" type="file" accept="image/*" class="hidden" />
-<input id="cameraPicker" type="file" accept="image/*" capture="environment" class="hidden" />
-
-<div class="app">
+<div class="wrap">
   <!-- হেডার -->
-  <div class="header">
+  <div class="top-card">
     <div>
-      <div class="brand">J.A.R.V.I.S. // OMNI v7.0</div>
-      <div class="sub-brand">SYSTEM: ONLINE // MULTIMODAL AI</div>
+      <div class="brand-title">J.A.R.V.I.S. HUD</div>
+      <div class="brand-sub" id="topStatus">সিস্টেম চালু হচ্ছে...</div>
     </div>
-    <div>
-      <div class="top-badges">
-        <span class="pill p-green" id="netPill">নেট: চেক...</span>
-        <span class="pill p-green" id="batPill">ব্যাটারি: --%</span>
-        <span class="pill p-red" onclick="lockApp()">🔒 লক</span>
-      </div>
-      <div class="clock" id="clockTxt">--:--:--</div>
+    <div class="right-meta">
+      <div class="live-pill"><span class="dot"></span><span id="netTxt">অনলাইন</span></div>
+      <div class="clock-txt" id="clockTxt">--:--:--</div>
     </div>
   </div>
 
-  <!-- হলোগ্রাম অবতার -->
-  <div class="holo-stage">
-    <button class="avatar-btn" onclick="document.getElementById('avatarPicker').click()">🔄 অবতার পরিবর্তন</button>
-    <div class="holo-ring" id="holoRing">
-      <img id="avatarImg" class="hidden" alt="অবতার" />
-      <div id="avatarFallback">
-        <svg viewBox="0 0 120 120" width="128" height="128">
-          <circle cx="60" cy="60" r="52" fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="6 4"/>
-          <ellipse cx="60" cy="52" rx="24" ry="30" fill="rgba(0,229,255,0.18)" stroke="#00e5ff" stroke-width="2"/>
-          <circle cx="51" cy="48" r="3" fill="#00f59b"/>
-          <circle cx="69" cy="48" r="3" fill="#00f59b"/>
-          <path d="M49 66 Q60 73 71 66" fill="none" stroke="#00e5ff" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>
-      </div>
+  <!-- বড় ডিসপ্লে -->
+  <div class="screen-card">
+    <div class="screen-head">
+      <span class="screen-tag">লাইভ ডিসপ্লে</span>
+      <button class="b-mint" style="padding:5px 10px;font-size:11px;border-radius:999px;" id="btnSpeak">🔊 শুনুন</button>
     </div>
+    <div id="out">সবকিছু প্রস্তুত। নিচের যেকোনো বাটনে চাপ দিন অথবা কিছু লিখে চালান চাপুন।</div>
+    <img id="pic" alt="তোলা ছবি" />
   </div>
 
-  <!-- বড় উত্তর ডিসপ্লে -->
-  <div class="display-box">
-    <div class="disp-head">
-      <span class="disp-title">AI LIVE RESPONSE // বড় ডিসপ্লে</span>
-      <div class="disp-actions">
-        <button class="btn-sm b-green" onclick="speakNow()">🔊 শুনুন</button>
-        <button class="btn-sm b-red" onclick="stopSpeak()">■ থামুন</button>
-      </div>
-    </div>
-    <div id="answerText">সিস্টেম অনলাইন, স্যার! আমি শুনছি। প্রশ্ন করুন বা কমান্ড দিন—যেমন: "তাপমাত্রা", "লোকেশন", "ছবি তোলো", "টর্চ জ্বালাও", "ডাউনলোড https://...", বা যেকোনো বিষয় নেট থেকে জানতে লিখুন।</div>
-    <div class="status-strip" id="statusStrip">তাপমাত্রা: --°C • গতি: 0 কিমি/ঘ • অবস্থান: অপেক্ষায় • হার্ট রেট: -- BPM</div>
+  <!-- কুইক বাটন -->
+  <div class="grid-btns">
+    <button class="b-mint" id="btnTime">🕒 সময়</button>
+    <button class="b-cyan" id="btnBat">🔋 ব্যাটারি</button>
+    <button class="b-mint" id="btnGps">📍 GPS ও তাপ</button>
+    <button class="b-coral" id="btnTorch">🔦 টর্চ</button>
+    <label class="btn b-coral" for="camFile">📷 ছবি</label>
+    <input id="camFile" type="file" accept="image/*" capture="environment" style="display:none;" />
+    <button class="b-cyan" id="btnClear">↺ পরিষ্কার</button>
   </div>
 
-  <!-- নিচের একটাই কমান্ড বার -->
-  <div class="cmd-bar">
-    <button id="micBtn" onclick="startVoice()">🎤</button>
-    <input id="cmdInput" type="text" placeholder="এখানে কিছু লিখুন বা মুখে বলুন..." onkeydown="if(event.key==='Enter') runCommand()" />
-    <button id="runBtn" onclick="runCommand()">চালান ›</button>
+  <!-- কমান্ড বক্স -->
+  <div class="input-card">
+    <input id="qInput" type="text" placeholder="লিখুন: সময়, ব্যাটারি, তাপমাত্রা, টর্চ বা যেকোনো প্রশ্ন..." />
+    <button class="b-solid-cyan" id="btnRun">চালান ›</button>
   </div>
 </div>
 
 <script>
-  const PIN_KEY = "jarvis_v7_pin";
-  if (!localStorage.getItem(PIN_KEY)) localStorage.setItem(PIN_KEY, "1234");
+(function() {
+  var outEl = document.getElementById("out");
+  var topEl = document.getElementById("topStatus");
+  var clockEl = document.getElementById("clockTxt");
+  var netEl = document.getElementById("netTxt");
+  var picEl = document.getElementById("pic");
+  var lastMsg = "";
+  var torchStream = null;
+  var torchState = false;
 
-  let lastMessage = "";
-  let liveTemp = null;
-  let liveSpeed = "0";
-  let liveCoords = null;
-  let liveBpm = null;
-  let torchStream = null;
-  let torchOn = false;
+  window.onerror = function(msg, url, line) {
+    outEl.textContent = "ত্রুটি (লাইন " + line + "): " + msg;
+  };
 
-  const holoRing = document.getElementById("holoRing");
-  const answerText = document.getElementById("answerText");
-
-  function setAnswer(msg, autoSpeak = false) {
-    lastMessage = msg;
-    answerText.textContent = msg;
-    if (autoSpeak) speakNow();
-  }
-
-  function updateStrip() {
-    const t = liveTemp !== null ? `${liveTemp.toFixed(1)}°C` : "--°C";
-    const loc = liveCoords ? `${liveCoords.lat.toFixed(3)}, ${liveCoords.lon.toFixed(3)}` : "অপেক্ষায়";
-    const hr = liveBpm !== null ? `${liveBpm} BPM` : "-- BPM";
-    document.getElementById("statusStrip").textContent =
-      `তাপমাত্রা: ${t} • গতি: ${liveSpeed} কিমি/ঘ • অবস্থান: ${loc} • হার্ট রেট: ${hr}`;
-  }
-
-  // ভয়েস আউটপুট
-  function speakNow() {
-    if (!("speechSynthesis" in window) || !lastMessage) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(lastMessage);
-    u.lang = "bn-BD";
-    u.onstart = () => holoRing.classList.add("speaking");
-    u.onend = () => holoRing.classList.remove("speaking");
-    u.onerror = () => holoRing.classList.remove("speaking");
-    window.speechSynthesis.speak(u);
-  }
-  function stopSpeak() {
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    holoRing.classList.remove("speaking");
-  }
-
-  // অবতার পরিবর্তন ও সেভ
-  const savedAvatar = localStorage.getItem("jarvis_v7_avatar");
-  if (savedAvatar) {
-    document.getElementById("avatarImg").src = savedAvatar;
-    document.getElementById("avatarImg").classList.remove("hidden");
-    document.getElementById("avatarFallback").classList.add("hidden");
-  }
-  document.getElementById("avatarPicker").addEventListener("change", (e) => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try { localStorage.setItem("jarvis_v7_avatar", reader.result); } catch (_) {}
-      document.getElementById("avatarImg").src = reader.result;
-      document.getElementById("avatarImg").classList.remove("hidden");
-      document.getElementById("avatarFallback").classList.add("hidden");
-      setAnswer("নতুন হলোগ্রাম অবতার সফলভাবে সেট করা হয়েছে।", true);
-    };
-    reader.readAsDataURL(f);
-  });
-
-  // লক / আনলক
-  function lockApp() {
-    stopSpeak();
-    document.getElementById("lockScreen").classList.remove("hidden");
-    document.getElementById("pinErr").textContent = "";
-    document.getElementById("pinInput").value = "";
-  }
-  function unlockApp() {
-    const v = document.getElementById("pinInput").value.trim();
-    if (v === localStorage.getItem(PIN_KEY)) {
-      document.getElementById("lockScreen").classList.add("hidden");
-      setAnswer("সিস্টেম আনলক হয়েছে, স্যার।", true);
-    } else {
-      document.getElementById("pinErr").textContent = "ভুল PIN! ডিফল্ট 1234 দিন।";
+  function show(msg, speakIt) {
+    lastMsg = String(msg);
+    outEl.textContent = lastMsg;
+    if (speakIt && window.speechSynthesis) {
+      try {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(lastMsg);
+        u.lang = "bn-BD";
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
     }
   }
 
-  // সময়, নেট ও ব্যাটারি
-  setInterval(() => {
-    const d = new Date();
-    document.getElementById("clockTxt").textContent =
-      d.toLocaleTimeString("bn-BD") + " // " + d.toLocaleDateString("bn-BD");
-    document.getElementById("netPill").textContent = navigator.onLine ? "নেট: সচল" : "নেট: অফলাইন";
-  }, 1000);
-
-  if (navigator.getBattery) {
-    navigator.getBattery().then((b) => {
-      const upd = () => {
-        document.getElementById("batPill").textContent =
-          `ব্যাটারি: ${Math.round(b.level * 100)}%${b.charging ? " ⚡" : ""}`;
-      };
-      upd();
-      b.addEventListener("levelchange", upd);
-      b.addEventListener("chargingchange", upd);
-    }).catch(() => {});
+  function tick() {
+    var d = new Date();
+    var isOnline = navigator.onLine;
+    topEl.textContent = "সিস্টেম সচল • রেডি";
+    netEl.textContent = isOnline ? "অনলাইন" : "অফলাইন";
+    clockEl.textContent = d.toLocaleTimeString("bn-BD");
   }
+  tick();
+  setInterval(tick, 1000);
 
-  // লাইভ GPS ও আবহাওয়া
-  function startGps() {
-    if (!("geolocation" in navigator)) return;
-    navigator.geolocation.watchPosition(
-      async (pos) => {
-        const { latitude, longitude, speed } = pos.coords;
-        liveCoords = { lat: latitude, lon: longitude };
-        liveSpeed = typeof speed === "number" && speed >= 0 ? (speed * 3.6).toFixed(1) : "0";
-        updateStrip();
-        try {
-          const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m`);
-          const j = await r.json();
-          if (typeof j?.current?.temperature_2m === "number") {
-            liveTemp = j.current.temperature_2m;
-            updateStrip();
-          }
-        } catch (_) {}
+  document.getElementById("btnTime").onclick = function() {
+    var d = new Date();
+    show("এখন সময়: " + d.toLocaleTimeString("bn-BD") + "\nতারিখ: " + d.toLocaleDateString("bn-BD"), true);
+  };
+
+  document.getElementById("btnBat").onclick = function() {
+    if (!navigator.getBattery) {
+      show("এই ডিভাইসে ব্যাটারি তথ্য পড়ার সুবিধা নেই।");
+      return;
+    }
+    navigator.getBattery().then(function(b) {
+      var pct = Math.round(b.level * 100);
+      show("ব্যাটারি: " + pct + "% (" + (b.charging ? "চার্জ হচ্ছে" : "চার্জ হচ্ছে না") + ")", true);
+    }).catch(function(err) {
+      show("ব্যাটারি তথ্য আনা যায়নি: " + err.message);
+    });
+  };
+
+  document.getElementById("btnGps").onclick = function() {
+    if (!navigator.geolocation) {
+      show("এই ডিভাইসে GPS সাপোর্ট নেই।");
+      return;
+    }
+    show("GPS ও আবহাওয়া খোঁজা হচ্ছে...");
+    navigator.geolocation.getCurrentPosition(
+      function(pos) {
+        var lat = pos.coords.latitude;
+        var lon = pos.coords.longitude;
+        var url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=temperature_2m";
+        fetch(url)
+          .then(function(r) { return r.json(); })
+          .then(function(j) {
+            var temp = (j && j.current && typeof j.current.temperature_2m === "number")
+              ? j.current.temperature_2m + "°C"
+              : "পাওয়া যায়নি";
+            show("অবস্থান: " + lat.toFixed(4) + ", " + lon.toFixed(4) + "\nতাপমাত্রা: " + temp, true);
+          })
+          .catch(function(e) {
+            show("অবস্থান: " + lat.toFixed(4) + ", " + lon.toFixed(4) + "\nতাপমাত্রা আনা যায়নি: " + e.message);
+          });
       },
-      () => {},
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }
+      function(err) {
+        show("GPS পাওয়া যায়নি: " + err.message + "\nLocation চালু ও পারমিশন Allow করুন।");
+      },
+      { enableHighAccuracy: true, timeout: 15000 }
     );
-  }
-  startGps();
+  };
 
-  // ক্যামেরা ছবি তোলা
-  document.getElementById("cameraPicker").addEventListener("change", (e) => {
-    const f = e.target.files?.[0];
-    if (f) setAnswer(`ছবি তোলা হয়েছে: ${f.name} (${Math.round(f.size / 1024)} KB)।`, true);
-  });
-
-  // টর্চ / ফ্ল্যাশলাইট
-  async function toggleTorch(force) {
-    const wantOn = typeof force === "boolean" ? force : !torchOn;
-    try {
-      if (wantOn && !torchOn) {
-        torchStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-        await torchStream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: true }] });
-        torchOn = true;
-        setAnswer("ফ্ল্যাশলাইট (টর্চ) চালু করা হয়েছে।", true);
-      } else if (!wantOn && torchOn) {
-        if (torchStream) {
-          await torchStream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
-          torchStream.getTracks().forEach((t) => t.stop());
-          torchStream = null;
-        }
-        torchOn = false;
-        setAnswer("ফ্ল্যাশলাইট (টর্চ) বন্ধ করা হয়েছে।", true);
-      }
-    } catch (e) {
-      setAnswer(`টর্চ কন্ট্রোল করা যায়নি: ${e.message}`);
+  document.getElementById("btnTorch").onclick = function() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      show("টর্চ কন্ট্রোল সমর্থিত নয়।");
+      return;
     }
-  }
-
-  // হার্ট রেট (ক্যামেরা PPG)
-  async function scanHeartRate() {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-      const track = stream.getVideoTracks()[0];
-      if (track?.getCapabilities?.().torch) {
-        await track.applyConstraints({ advanced: [{ torch: true }] }).catch(() => {});
+    if (!torchState) {
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+        .then(function(stream) {
+          torchStream = stream;
+          var track = stream.getVideoTracks()[0];
+          if (track && track.applyConstraints) {
+            return track.applyConstraints({ advanced: [{ torch: true }] });
+          }
+        })
+        .then(function() {
+          torchState = true;
+          show("টর্চ জ্বালানো হয়েছে।", true);
+        })
+        .catch(function(e) {
+          show("টর্চ চালু হয়নি: " + e.message);
+        });
+    } else {
+      if (torchStream) {
+        torchStream.getTracks().forEach(function(t) { t.stop(); });
+        torchStream = null;
       }
-      const v = document.createElement("video");
-      v.srcObject = stream; v.muted = true; await v.play();
-      const c = document.createElement("canvas"); c.width = 32; c.height = 32;
-      const ctx = c.getContext("2d", { willReadFrequently: true });
-      const samples = [];
-      const t0 = performance.now();
-      setAnswer("আপনার আঙুল ক্যামেরা লেন্স ও ফ্ল্যাশের ওপর ৮ সেকেন্ড স্থির করে রাখুন...");
-      while (performance.now() - t0 < 8000) {
-        ctx.drawImage(v, 0, 0, 32, 32);
-        const d = ctx.getImageData(0, 0, 32, 32).data;
-        let rs = 0; for (let i = 0; i < d.length; i += 4) rs += d[i];
-        samples.push({ t: performance.now(), r: rs / 1024 });
-        await new Promise((r) => setTimeout(r, 70));
-      }
-      if (track?.getCapabilities?.().torch) {
-        await track.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
-      }
-      stream.getTracks().forEach((t) => t.stop());
-      const mean = samples.reduce((a, b) => a + b.r, 0) / samples.length;
-      if (mean < 60) { setAnswer("আঙুল স্পষ্টভাবে ধরা যায়নি। আবার চেষ্টা করুন।"); return; }
-      const peaks = [];
-      for (let i = 2; i < samples.length - 2; i++) {
-        const cur = samples[i].r;
-        if (cur > samples[i-1].r && cur > samples[i+1].r && cur > samples[i-2].r && cur > samples[i+2].r) {
-          if (!peaks.length || samples[i].t - peaks[peaks.length - 1] > 380) peaks.push(samples[i].t);
-        }
-      }
-      if (peaks.length < 3) { setAnswer("পালস স্পষ্ট হয়নি। হাত স্থির রেখে আবার চেষ্টা করুন।"); return; }
-      const iv = []; for (let i = 1; i < peaks.length; i++) iv.push(peaks[i] - peaks[i-1]);
-      liveBpm = Math.round(60000 / (iv.reduce((a, b) => a + b, 0) / iv.length));
-      updateStrip();
-      setAnswer(`আপনার লাইভ হার্ট রেট: ${liveBpm} BPM।`, true);
-    } catch (e) {
-      setAnswer(`হার্ট রেট মাপা যায়নি: ${e.message}`);
+      torchState = false;
+      show("টর্চ বন্ধ করা হয়েছে।", true);
     }
+  };
+
+  document.getElementById("camFile").onchange = function(e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    picEl.src = URL.createObjectURL(f);
+    picEl.style.display = "block";
+    show("ছবি তোলা হয়েছে: " + f.name, true);
+  };
+
+  document.getElementById("btnSpeak").onclick = function() {
+    show(lastMsg || "বলবার মতো কিছু নেই।", true);
+  };
+
+  document.getElementById("btnClear").onclick = function() {
+    picEl.style.display = "none";
+    picEl.src = "";
+    show("স্ক্রিন পরিষ্কার করা হয়েছে।");
+  };
+
+  function wikiSearch(q) {
+    show("নেটে খোঁজা হচ্ছে: " + q);
+    var u = "https://bn.wikipedia.org/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(q) + "&format=json&origin=*&srlimit=1";
+    fetch(u)
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        var item = d && d.query && d.query.search && d.query.search[0];
+        if (!item) {
+          show("উইকিপিডিয়ায় কিছু পাওয়া যায়নি: " + q);
+          return;
+        }
+        return fetch("https://bn.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(item.title))
+          .then(function(r2) { return r2.json(); })
+          .then(function(p) {
+            show((p.title || item.title) + ":\n" + (p.extract || "সারাংশ নেই।"), true);
+          });
+      })
+      .catch(function(err) {
+        show("নেট সার্চ ত্রুটি: " + err.message);
+      });
   }
 
-  // সুরক্ষিত ডাউনলোড
-  function safeDownload(url) {
-    if (!url.startsWith("https://")) {
-      setAnswer("সতর্কতা: নিরাপত্তার জন্য শুধু https:// লিংক ডাউনলোড করা যাবে।",
+  document.getElementById("btnRun").onclick = function() {
+    var inp = document.getElementById("qInput");
+    var txt = inp.value.trim();
+    if (!txt) {
+      show("আগে কিছু লিখুন।");
+      return;
+    }
+    inp.value = "";
+    var low = txt.toLowerCase();
+    if (low.indexOf("সময়") !== -1 || low.indexOf("time") !== -1) {
+      document.getElementById("btnTime").click();
+    } else if (low.indexOf("ব্যাটারি") !== -1 || low.indexOf("battery") !== -1) {
+      document.getElementById("btnBat").click();
+    } else if (low.indexOf("তাপমাত্রা") !== -1 || low.indexOf("লোকেশন") !== -1 || low.indexOf("gps") !== -1) {
+      document.getElementById("btnGps").click();
+    } else if (low.indexOf("টর্চ") !== -1 || low.indexOf("torch") !== -1) {
+      document.getElementById("btnTorch").click();
+    } else {
+      wikiSearch(txt);
+    }
+  };
+})();
+</script>
+</body>
+</html>
