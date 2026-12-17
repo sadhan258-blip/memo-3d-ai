@@ -35,18 +35,20 @@ jobs:
 
       - name: Prepare web assets into www
         run: |
+          rm -rf www
           mkdir -p www
           if [ -f "index.html" ]; then
             cp index.html www/index.html
           else
-            echo "<h1>Memo 3D AI</h1>" > www/index.html
+            echo "<h1>Error: index.html missing in repo root</h1>" > www/index.html
           fi
+          ls -la www/
 
       - name: Initialize and build Capacitor Android APK
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Memo 3D AI" "com.sadhan.memo3dai" --web-dir=www
+          npx cap init "JARVIS OMNI" "com.sadhan.jarvisomni" --web-dir=www
           npx cap add android
           npx cap copy android
           npx cap sync android
@@ -54,9 +56,9 @@ jobs:
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           sed -i '/<manifest/a \    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />' "$MANIFEST"
 
-          MAIN_ACT="android/app/src/main/java/com/sadhan/memo3dai/MainActivity.java"
+          MAIN_ACT="android/app/src/main/java/com/sadhan/jarvisomni/MainActivity.java"
           cat << 'EOF' > "$MAIN_ACT"
-          package com.sadhan.memo3dai;
+          package com.sadhan.jarvisomni;
 
           import android.Manifest;
           import android.content.Context;
@@ -137,5 +139,5 @@ jobs:
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: memo-3d-ai-debug-apk
+          name: jarvis-omni-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
