@@ -23,8 +23,15 @@ jobs:
           distribution: "temurin"
           java-version: "21"
 
-      - name: Install Capacitor & Sync
+      - name: Prepare Web Assets & Install Capacitor
         run: |
+          mkdir -p www
+          if [ -f "index.html" ]; then
+            cp index.html www/index.html
+          elif [ ! -f "www/index.html" ]; then
+            echo "<h1>World Hub</h1>" > www/index.html
+          fi
+
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "World Hub" "com.example.worldhub" --web-dir www
