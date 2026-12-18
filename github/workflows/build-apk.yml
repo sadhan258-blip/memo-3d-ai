@@ -1,0 +1,308 @@
+
+name: Build NOVA JARVIS APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nova-jarvis-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build NOVA JARVIS Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      # 1. Checkout repository
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Setup Node.js 22
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # 3. Setup Java 17
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # 4. Setup Android SDK
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      # 5. Install Android SDK packages
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          yes | sdkmanager --licenses >/dev/null || true
+
+          sdkmanager \
+            "platform-tools" \
+            "platforms;android-34" \
+            "build-tools;34.0.0"
+
+          echo "Android SDK packages installed."
+
+      # 6. Verify project files
+      - name: Verify project files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ ! -s index.html ]; then
+            echo "ERROR: index.html is missing or empty!"
+            exit 1
+          fi
+
+          node --version
+          npm --version
+          java -version
+
+          echo "Project verification successful."
+
+      # 7. Copy all web assets
+      - name: Prepare web assets
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p app-src
+
+          find app-src -mindepth 1 -maxdepth 1 \
+            -exec rm -rf {} +
+
+          rsync -a \
+            --exclude='/.git/' \
+            --exclude='/.github/' \
+            --exclude='/android/' \
+            --exclude='/node_modules/' \
+            --exclude='/app-src/' \
+            --exclude='/capacitor.config.*' \
+            --exclude='/package.json' \
+            --exclude='/package-lock.json' \
+            ./ app-src/
+
+          test -s app-src/index.html
+
+          echo "All web assets copied successfully."
+
+      # 8. Install Capacitor 6
+      - name: Initialize Capacitor project
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          npm init -y >/dev/null
+
+          npm install --save-exact \
+            @capacitor/core@6 \
+            @capacitor/android@6
+
+          npm install --save-dev --save-exact \
+            @capacitor/cli@6
+
+          rm -f \
+            capacitor.config.ts \
+            capacitor.config.js \
+            capacitor.config.mjs \
+            capacitor.config.json
+
+          node <<'NODE'
+          const fs = require('fs');
+
+          const config = {
+            appId: 'com.novajarvis.app',
+            appName: 'NOVA JARVIS',
+            webDir: 'app-src',
+            server: {
+              androidScheme: 'https'
+            }
+          };
+
+          fs.writeFileSync(
+            'capacitor.config.json',
+            JSON.stringify(config, null, 2)
+          );
+
+          console.log('Capacitor configuration created.');
+          NODE
+
+          npx cap add android
+
+      # 9. Sync Capacitor assets
+      - name: Sync web assets
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          npx cap sync android
+
+          test -s android/app/src/main/assets/public/index.html
+
+          echo "Capacitor sync successful."
+
+      # 10. Configure Android permissions
+      - name: Configure Android permissions
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+
+          if [ ! -f "$MANIFEST" ]; then
+            echo "ERROR: AndroidManifest.xml not found!"
+            exit 1
+          fi
+
+          node <<'NODE'
+          const fs = require('fs');
+
+          const file = 'android/app/src/main/AndroidManifest.xml';
+          let xml = fs.readFileSync(file, 'utf8');
+
+          const permissions = [
+            'android.permission.INTERNET',
+            'android.permission.CAMERA',
+            'android.permission.RECORD_AUDIO',
+            'android.permission.MODIFY_AUDIO_SETTINGS'
+          ];
+
+          const match = xml.match(/<manifest\b[^>]*>/);
+
+          if (!match) {
+            throw new Error('Invalid AndroidManifest.xml');
+          }
+
+          let openingTag = match[0];
+
+          if (!/xmlns:android\s*=/.test(openingTag)) {
+            const updatedTag = openingTag.replace(
+              '<manifest',
+              '<manifest xmlns:android="http://schemas.android.com/apk/res/android"'
+            );
+
+            xml = xml.replace(openingTag, updatedTag);
+            openingTag = updatedTag;
+          }
+
+          function hasPermission(permission) {
+            const escaped = permission.replace(
+              /[.*+?^${}()|[\]\\]/g,
+              '\\$&'
+            );
+
+            const pattern = new RegExp(
+              `<uses-permission\\b[^>]*android:name\\s*=\\s*["']${escaped}["']`
+            );
+
+            return pattern.test(xml);
+          }
+
+          const missing = permissions.filter(
+            permission => !hasPermission(permission)
+          );
+
+          if (missing.length > 0) {
+            const tags = missing.map(
+              permission =>
+                `    <uses-permission android:name="${permission}" />`
+            );
+
+            xml = xml.replace(
+              openingTag,
+              openingTag + '\n' + tags.join('\n')
+            );
+          }
+
+          const failed = permissions.filter(
+            permission => !hasPermission(permission)
+          );
+
+          if (failed.length > 0) {
+            throw new Error(
+              'Missing permissions: ' + failed.join(', ')
+            );
+          }
+
+          fs.writeFileSync(file, xml, 'utf8');
+
+          console.log('All Android permissions verified.');
+          NODE
+
+      # 11. Verify Android configuration
+      - name: Verify Android configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -f android/gradlew
+          test -f android/app/src/main/AndroidManifest.xml
+          test -s android/app/src/main/assets/public/index.html
+          test -s capacitor.config.json
+
+          grep -q 'android.permission.INTERNET' \
+            android/app/src/main/AndroidManifest.xml
+
+          grep -q 'android.permission.CAMERA' \
+            android/app/src/main/AndroidManifest.xml
+
+          grep -q 'android.permission.RECORD_AUDIO' \
+            android/app/src/main/AndroidManifest.xml
+
+          echo "Android configuration verified."
+
+      # 12. Build Debug APK
+      - name: Build Debug APK
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          cd android
+
+          chmod +x gradlew
+
+          ./gradlew \
+            --no-daemon \
+            --stacktrace \
+            assembleDebug
+
+      # 13. Verify APK
+      - name: Verify generated APK
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+
+          if [ ! -s "$APK" ]; then
+            echo "ERROR: APK generation failed!"
+            exit 1
+          fi
+
+          echo "NOVA JARVIS APK generated successfully!"
+
+          ls -lh "$APK"
+
+      # 14. Upload APK
+      - name: Upload NOVA JARVIS APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-jarvis-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
