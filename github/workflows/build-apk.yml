@@ -1,4 +1,3 @@
-
 name: Build NOVA JARVIS APK
 
 on:
@@ -297,7 +296,7 @@ jobs:
 
           ls -lh "$APK"
 
-      # 14. Upload APK
+      # 14. Upload APK artifact
       - name: Upload NOVA JARVIS APK
         if: success()
         uses: actions/upload-artifact@v4
