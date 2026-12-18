@@ -1,172 +1,30 @@
-<!DOCTYPE html>
-<html lang="bn">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>WORLD HUB 30MB</title>
-  <style>
-    :root {
-      --bg: #070b14;
-      --panel: #0e1626;
-      --accent: #00e5ff;
-      --accent2: #7c4dff;
-      --text: #e6f1ff;
-      --muted: #8899b4;
-      --border: rgba(0, 229, 255, 0.22);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: radial-gradient(circle at top, #111d36, var(--bg) 70%);
-      color: var(--text);
-      font-family: system-ui, -apple-system, sans-serif;
-      min-height: 100vh;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      padding: 12px 14px;
-      border-radius: 12px;
-    }
-    .brand { font-weight: 700; letter-spacing: 1px; color: var(--accent); font-size: 15px; }
-    .badge { font-size: 11px; color: var(--muted); background: rgba(255,255,255,0.05); padding: 4px 8px; border-radius: 999px; }
-    .controls { display: flex; gap: 8px; }
-    input, select {
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 14px;
-      outline: none;
-    }
-    input { flex: 1; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
-      gap: 10px;
-    }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-    .card:active { transform: scale(0.98); border-color: var(--accent); }
-    .region { font-size: 11px; color: var(--accent); text-transform: uppercase; }
-    .name { font-size: 16px; font-weight: 700; }
-    .meta { font-size: 12px; color: var(--muted); }
-    .status { font-size: 12px; color: var(--muted); text-align: center; padding: 6px; }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="brand">WORLD // CORE</div>
-    <div class="badge" id="clock">--:--:--</div>
-  </header>
-
-  <div class="controls">
-    <input id="searchInput" type="text" placeholder="দেশ বা অঞ্চল খুঁজুন..." />
-    <select id="regionFilter">
-      <option value="ALL">সব অঞ্চল</option>
-      <option value="Asia">Asia</option>
-      <option value="Europe">Europe</option>
-      <option value="Americas">Americas</option>
-      <option value="Africa">Africa</option>
-      <option value="Oceania">Oceania</option>
-    </select>
-  </div>
-
-  <div class="status" id="statusText">বিল্ট-ইন ওয়ার্ল্ড ইন্ডেক্স লোড হচ্ছে...</div>
-  <div class="grid" id="worldGrid"></div>
-
-  <script>
-    const WORLD_DATA = [
-      { name: "Bangladesh", region: "Asia", capital: "Dhaka", pop: "173M", code: "BD" },
-      { name: "India", region: "Asia", capital: "New Delhi", pop: "1.44B", code: "IN" },
-      { name: "Japan", region: "Asia", capital: "Tokyo", pop: "124M", code: "JP" },
-      { name: "United Kingdom", region: "Europe", capital: "London", pop: "68M", code: "GB" },
-      { name: "Germany", region: "Europe", capital: "Berlin", pop: "84M", code: "DE" },
-      { name: "United States", region: "Americas", capital: "Washington, D.C.", pop: "340M", code: "US" },
-      { name: "Brazil", region: "Americas", capital: "Brasília", pop: "216M", code: "BR" },
-      { name: "Nigeria", region: "Africa", capital: "Abuja", pop: "223M", code: "NG" },
-      { name: "Australia", region: "Oceania", capital: "Canberra", pop: "26M", code: "AU" }
-    ];
-
-    const grid = document.getElementById("worldGrid");
-    const searchInput = document.getElementById("searchInput");
-    const regionFilter = document.getElementById("regionFilter");
-    const statusText = document.getElementById("statusText");
-    const clockEl = document.getElementById("clock");
-
-    function updateClock() {
-      const now = new Date();
-      clockEl.textContent = now.toLocaleTimeString("en-GB");
-    }
-    setInterval(updateClock, 1000);
-    updateClock();
-
-    function render() {
-      const q = searchInput.value.trim().toLowerCase();
-      const reg = regionFilter.value;
-      const filtered = WORLD_DATA.filter(item => {
-        const matchReg = reg === "ALL" || item.region === reg;
-        const matchText =
-          item.name.toLowerCase().includes(q) ||
-          item.capital.toLowerCase().includes(q) ||
-          item.code.toLowerCase().includes(q);
-        return matchReg && matchText;
-      });
-
-      statusText.textContent = `মোট এন্ট্রি: ${filtered.length} | সাইজ অপটিমাইজড (<30 MB APK)`;
-      grid.innerHTML = filtered.map(item => `
-        <div class="card">
-          <div class="region">${item.region} • ${item.code}</div>
-          <div class="name">${item.name}</div>
-          <div class="meta">রাজধানী: ${item.capital}</div>
-          <div class="meta">জনসংখ্যা: ${item.pop}</div>
-        </div>
-      `).join("");
-    }
-
-    searchInput.addEventListener("input", render);
-    regionFilter.addEventListener("change", render);
-    render();
-
-    // অনলাইন থাকলে লাইভ REST Countries API থেকে আরও ডেটা যুক্ত করার হুক
-    if (navigator.onLine) {
-      fetch("https://restcountries.com/v3.1/all?fields=name,region,capital,population,cca2")
-        .then(res => res.ok ? res.json() : Promise.reject())
-        .then(list => {
-          if (Array.isArray(list) && list.length > 0) {
-            WORLD_DATA.length = 0;
-            list.slice(0, 100).forEach(c => {
-              WORLD_DATA.push({
-                name: c.name?.common || "Unknown",
-                region: c.region || "World",
-                capital: Array.isArray(c.capital) && c.capital[0] ? c.capital[0] : "N/A",
-                pop: c.population ? (c.population / 1e6).toFixed(1) + "M" : "N/A",
-                code: c.cca2 || "--"
-              });
-            });
-            render();
-            statusText.textContent = `লাইভ ওয়ার্ল্ড ডেটা সিঙ্কড (${WORLD_DATA.length} দেশ) | <30 MB APK`;
-          }
-        })
-        .catch(() => {
-          statusText.textContent = `অফলাইন/সীমিত নেটওয়ার্ক মোড: ${WORLD_DATA.length} বিল্ট-ইন দেশ সক্রিয়`;
-        });
-    }
-  </script>
-</body>
-</html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#020817">
+<title>NOVA JARVIS — Personal AI Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<style>
+:root{--bg:#020611;--panel:rgba(4,17,42,.88);--line:#087dff;--cyan:#16d9ff;--blue:#176dff;--text:#eef8ff;--muted:#91a9c8;--glow:0 0 14px #087dff88,0 0 34px #00c8ff30}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 20%,#08265b 0,#020817 42%,#01030a 100%);color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}
+.shell{width:min(100%,980px);margin:auto;padding:18px 16px 28px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #087dff99;border-radius:18px;padding:14px 16px;background:linear-gradient(110deg,#06142b,#020817);box-shadow:var(--glow)}
+.brand{text-align:center;flex:1}.brand h1{font:800 clamp(22px,5vw,38px) Orbitron;margin:0;letter-spacing:2px}.brand h1 span{color:var(--cyan);text-shadow:0 0 16px #00cfff}.brand p{margin:5px 0 0;color:#a8dfff;font-size:12px;letter-spacing:2px}
+.iconbtn{width:44px;height:44px;border-radius:14px;border:1px solid #168bff;background:#061a3a;box-shadow:var(--glow);font-size:20px}
+.hero{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:14px;align-items:center;margin:18px 0}
+.side{display:grid;gap:12px}.stat,.feature,.chatbox,.inputbar,.bottom{border:1px solid #087dff99;background:linear-gradient(145deg,#071b3bde,#020916f5);border-radius:17px;box-shadow:var(--glow)}
+.stat{padding:14px;font-size:13px;color:var(--muted)}.stat strong{display:block;color:var(--cyan);font-size:14px;margin-bottom:5px}.stat .ok{color:#48ffad}
+.orbwrap{display:grid;place-items:center;min-height:255px;position:relative}.orb{width:min(58vw,235px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#1c9cff,#06245a 48%,#020611 72%);border:2px solid #19dfff;box-shadow:0 0 22px #00cfff,0 0 70px #145bff88,inset 0 0 30px #00bfff66;position:relative;animation:pulse 4s ease-in-out infinite}.orb:before,.orb:after{content:"";position:absolute;inset:-17px;border:2px solid #00cfff;border-radius:50%;transform:rotate(-25deg) scaleY(.36);box-shadow:0 0 16px #00d9ff}.orb:after{inset:-30px;border-color:#ff35d4;transform:rotate(25deg) scaleY(.29)}.brain{font-size:72px;text-shadow:0 0 22px #00dfff}.orbname{position:absolute;bottom:28px;font:700 16px Orbitron;color:white;text-shadow:0 0 12px #00dfff}
+@keyframes pulse{50%{filter:brightness(1.3);transform:scale(1.025)}}
+.statusline{text-align:center;color:#72eaff;font-size:13px;margin:-2px 0 16px;letter-spacing:1px}
+.wave{display:flex;justify-content:center;align-items:center;gap:4px;height:28px;margin:8px auto}.wave i{display:block;width:3px;height:8px;background:var(--cyan);border-radius:8px;box-shadow:0 0 8px var(--cyan)}.wave.active i{animation:wave .7s ease-in-out infinite alternate}.wave i:nth-child(3n){animation-delay:.2s}.wave i:nth-child(2n){animation-delay:.4s}@keyframes wave{to{height:25px}}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:15px 0}.feature{padding:16px 8px;text-align:center;transition:.2s}.feature:hover{transform:translateY(-3px);border-color:var(--cyan)}.feature .ico{font-size:27px;display:block;margin-bottom:8px}.feature b{font-size:13px}.feature small{display:block;color:var(--muted);margin-top:5px;font-size:11px}
+.chatbox{padding:14px;margin-top:16px}.chathead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}.chathead strong{font:600 14px Orbitron;color:var(--cyan)}.tiny{background:#092653;border:1px solid #147eff;border-radius:9px;padding:7px 10px;font-size:11px}.tiny.active{border-color:#48ffad;color:#48ffad}
+.messages{height:220px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px}.msg{max-width:88%;padding:11px 13px;border-radius:13px;line-height:1.45;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.bot{align-self:flex-start;background:#071d40;border:1px solid #087dff}.user{align-self:flex-end;background:#073e83;border:1px solid #1c9dff}
+.inputbar{display:flex;gap:8px;padding:8px;margin-top:12px}.inputbar input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:10px}.send,.mic{border:1px solid #19cfff;background:linear-gradient(135deg,#087dff,#073a9c);border-radius:12px;padding:0 15px;box-shadow:var(--glow);font-size:18px}.mic.listening{background:#a21d52}
+.
