@@ -1,395 +1,1265 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#020817">
-<title>NOVA JARVIS — Personal AI Assistant</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
-<style>
-:root{--bg:#020611;--panel:rgba(4,17,42,.88);--line:#087dff;--cyan:#16d9ff;--blue:#176dff;--text:#eef8ff;--muted:#91a9c8;--glow:0 0 14px #087dff88,0 0 34px #00c8ff30}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 20%,#08265b 0,#020817 42%,#01030a 100%);color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh}
-button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}
-.shell{width:min(100%,980px);margin:auto;padding:18px 16px 28px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #087dff99;border-radius:18px;padding:14px 16px;background:linear-gradient(110deg,#06142b,#020817);box-shadow:var(--glow)}
-.brand{text-align:center;flex:1}.brand h1{font:800 clamp(22px,5vw,38px) Orbitron;margin:0;letter-spacing:2px}.brand h1 span{color:var(--cyan);text-shadow:0 0 16px #00cfff}.brand p{margin:5px 0 0;color:#a8dfff;font-size:12px;letter-spacing:2px}
-.iconbtn{width:44px;height:44px;border-radius:14px;border:1px solid #168bff;background:#061a3a;box-shadow:var(--glow);font-size:20px}
-.hero{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:14px;align-items:center;margin:18px 0}
-.side{display:grid;gap:12px}.stat,.feature,.chatbox,.inputbar,.bottom{border:1px solid #087dff99;background:linear-gradient(145deg,#071b3bde,#020916f5);border-radius:17px;box-shadow:var(--glow)}
-.stat{padding:14px;font-size:13px;color:var(--muted)}.stat strong{display:block;color:var(--cyan);font-size:14px;margin-bottom:5px}.stat .ok{color:#48ffad}
-.orbwrap{display:grid;place-items:center;min-height:255px;position:relative}.orb{width:min(58vw,235px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#1c9cff,#06245a 48%,#020611 72%);border:2px solid #19dfff;box-shadow:0 0 22px #00cfff,0 0 70px #145bff88,inset 0 0 30px #00bfff66;position:relative;animation:pulse 4s ease-in-out infinite}.orb:before,.orb:after{content:"";position:absolute;inset:-17px;border:2px solid #00cfff;border-radius:50%;transform:rotate(-25deg) scaleY(.36);box-shadow:0 0 16px #00d9ff}.orb:after{inset:-30px;border-color:#ff35d4;transform:rotate(25deg) scaleY(.29)}.brain{font-size:72px;text-shadow:0 0 22px #00dfff}.orbname{position:absolute;bottom:28px;font:700 16px Orbitron;color:white;text-shadow:0 0 12px #00dfff}
-@keyframes pulse{50%{filter:brightness(1.3);transform:scale(1.025)}}
-.statusline{text-align:center;color:#72eaff;font-size:13px;margin:-2px 0 16px;letter-spacing:1px}
-.wave{display:flex;justify-content:center;align-items:center;gap:4px;height:28px;margin:8px auto}.wave i{display:block;width:3px;height:8px;background:var(--cyan);border-radius:8px;box-shadow:0 0 8px var(--cyan)}.wave.active i{animation:wave .7s ease-in-out infinite alternate}.wave i:nth-child(3n){animation-delay:.2s}.wave i:nth-child(2n){animation-delay:.4s}@keyframes wave{to{height:25px}}
-.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:15px 0}.feature{padding:16px 8px;text-align:center;transition:.2s}.feature:hover{transform:translateY(-3px);border-color:var(--cyan)}.feature .ico{font-size:27px;display:block;margin-bottom:8px}.feature b{font-size:13px}.feature small{display:block;color:var(--muted);margin-top:5px;font-size:11px}
-.chatbox{padding:14px;margin-top:16px}.chathead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}.chathead strong{font:600 14px Orbitron;color:var(--cyan)}.tiny{background:#092653;border:1px solid #147eff;border-radius:9px;padding:7px 10px;font-size:11px}.tiny.active{border-color:#48ffad;color:#48ffad}
-.messages{height:220px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px}.msg{max-width:88%;padding:11px 13px;border-radius:13px;line-height:1.45;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.bot{align-self:flex-start;background:#071d40;border:1px solid #087dff}.user{align-self:flex-end;background:#073e83;border:1px solid #1c9dff}
-.inputbar{display:flex;gap:8px;padding:8px;margin-top:12px}.inputbar input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:10px}.send,.mic{border:1px solid #19cfff;background:linear-gradient(135deg,#087dff,#073a9c);border-radius:12px;padding:0 15px;box-shadow:var(--glow);font-size:18px}.mic.listening{background:#a21d52}
-.bottom{display:flex;justify-content:space-around;gap:8px;padding:12px;margin-top:14px}.bottom button{background:transparent;border:0;color:#b9d6ff;font-size:12px;padding:6px}.bottom span{display:block;font-size:19px;margin-bottom:4px}
-footer{text-align:center;color:#6785aa;font-size:11px;margin:16px}
-.errbanner{display:none;margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1px solid #ff5c8a;background:#3a0b1d;color:#ffd6e2;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
-.modal{display:none;position:fixed;inset:0;background:#000c;z-index:10;align-items:center;justify-content:center;padding:16px}.modal.show{display:flex}.dialog{width:min(100%,560px);background:#06142c;border:1px solid #13bfff;border-radius:18px;padding:18px;box-shadow:0 0 35px #007bff88;max-height:90vh;overflow:auto}.dialog h2{font:700 18px Orbitron;color:var(--cyan);margin:0 0 14px}.dialog label{display:block;font-size:12px;color:#a9c6e8;margin:12px 0 5px}.dialog input,.dialog select,.dialog textarea{width:100%;background:#020b1d;color:white;border:1px solid #1766ad;border-radius:10px;padding:11px}.rowbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.primary,.secondary{border-radius:10px;padding:10px 14px;border:1px solid #168bff;background:#06418b}.secondary{background:#0b1c36}.preview{width:100%;max-height:300px;object-fit:contain;background:#01040a;border-radius:12px;margin-top:10px}.result{white-space:pre-wrap;background:#020b1d;padding:12px;border-radius:10px;margin-top:10px;font-size:13px;max-height:180px;overflow:auto}.hidden{display:none!important}
-@media(max-width:650px){.shell{padding:10px}.hero{grid-template-columns:1fr 1fr}.orbwrap{grid-column:1/-1;grid-row:1;min-height:220px}.side{grid-template-columns:1fr 1fr}.stat{padding:10px;font-size:11px}.actions{grid-template-columns:repeat(2,1fr)}.messages{height:190px}.brand p{font-size:10px}}
-</style>
-</head>
-<body>
-<div class="shell">
-<div class="errbanner" id="errBanner"></div>
-<header class="top">
-<button class="iconbtn" id="menuBtn" aria-label="Menu">☰</button>
-<div class="brand"><h1>NOVA <span>JARVIS</span></h1><p>YOUR PERSONAL AI ASSISTANT</p></div>
-<button class="iconbtn" id="settingsBtn" aria-label="Settings">⚙</button>
-</header>
-<section class="hero">
-<div class="side">
-<div class="stat"><strong>🧠 AI CORE</strong><span class="ok" id="coreStatus">● READY</span><br>Personal assistant</div>
-<div class="stat"><strong>🌐 WEB SEARCH</strong><span class="ok">● AVAILABLE</span><br>Search the internet</div>
-</div>
-<div class="orbwrap"><div class="orb"><div class="brain">✧</div><div class="orbname">NOVA AI</div></div></div>
-<div class="side">
-<div class="stat"><strong>📷 SCANNER</strong><span class="ok">● READY</span><br>Image & text reader</div>
-<div class="stat"><strong>🎙 VOICE</strong><span id="voiceStatus">● READY</span><br>Speak naturally</div>
-</div>
-</section>
-<div class="statusline" id="statusLine">✦ SYSTEM ONLINE · READY TO ASSIST ✦</div>
-<div class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
-<section class="actions">
-<button class="feature" id="scanBtn"><span class="ico">▣</span><b>Scanner</b><small>Read image & document</small></button>
-<button class="feature" id="cameraBtn"><span class="ico">📷</span><b>Live Camera</b><small>Capture & scan</small></button>
-<button class="feature" id="searchBtn"><span class="ico">🌐</span><b>Web Search</b><small>Find online sources</small></button>
-<button class="feature" id="translateBtn"><span class="ico">文</span><b>Translator</b><small>Translate text</small></button>
-</section>
+"use strict";
 
-<section class="chatbox">
-<div class="chathead">
-  <strong>✦ JARVIS LIVE CHAT</strong>
-  <div>
-    <button class="tiny" id="ttsBtn" title="Toggle voice replies">Voice: OFF</button>
-    <button class="tiny" id="exportBtn">Export</button>
-    <button class="tiny" id="clearBtn">Clear</button>
-  </div>
-</div>
-<div class="messages" id="messages" aria-live="polite"><div class="msg bot">Hello! I’m NOVA JARVIS. Ask me anything, use your voice, or scan a document. I can search the web and explain what you find.</div></div>
-<div class="inputbar">
-<button class="mic" id="micBtn" title="Speak">🎙</button>
-<input id="question" placeholder="Ask anything..." autocomplete="off">
-<button class="send" id="sendBtn" title="Send">➤</button>
-</div>
-</section>
-<nav class="bottom">
-<button id="newChatBtn"><span>＋</span>New Chat</button>
-<button id="historyBtn"><span>◷</span>History</button>
-<button id="helpBtn"><span>ⓘ</span>Help</button>
-</nav>
-<footer>NOVA JARVIS · AI · SCAN · SEARCH · ASSIST</footer>
-</div>
+// ============================================
+// NOVA HUNTER AI — ADVANCED AUDIO ENGINE
+// ============================================
 
-<input id="fileInput" type="file" accept="image/*,.pdf" class="hidden">
-<div class="modal" id="scannerModal" role="dialog" aria-modal="true" aria-labelledby="scannerTitle"><div class="dialog">
-<h2 id="scannerTitle">▣ DOCUMENT SCANNER</h2><p style="color:#a9c6e8;font-size:13px">Choose an image or capture a photo. OCR extracts visible text; it does not verify facts.</p>
-<label for="ocrLang">OCR language pack</label>
-<select id="ocrLang">
-  <option value="eng">English (fast)</option>
-  <option value="eng+hin">English + Hindi</option>
-  <option value="eng+ben">English + Bengali</option>
-  <option value="eng+hin+ben">English + Hindi + Bengali</option>
-</select>
-<img id="scanPreview" class="preview hidden" alt="Scan preview">
-<div class="rowbtn"><button class="primary" id="chooseFileBtn">Choose image</button><button class="secondary" id="startOcrBtn" disabled>Extract text</button><button class="secondary" id="closeScannerBtn">Close</button></div>
-<div id="ocrProgress" class="result hidden">Preparing scanner…</div><div id="ocrResult" class="result hidden"></div>
-<div class="rowbtn"><button class="primary hidden" id="askOcrBtn">Ask JARVIS about this text</button><button class="secondary hidden" id="copyOcrBtn">Copy text</button></div>
-</div></div>
-<div class="modal" id="cameraModal" role="dialog" aria-modal="true" aria-labelledby="cameraTitle"><div class="dialog">
-<h2 id="cameraTitle">📷 LIVE CAMERA SCANNER</h2><video id="video" autoplay playsinline style="width:100%;border-radius:12px;background:#000"></video><canvas id="canvas" class="hidden"></canvas>
-<div class="rowbtn"><button class="primary" id="captureBtn">Capture & scan</button><button class="secondary" id="closeCameraBtn">Close camera</button></div>
-</div></div>
-<div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="dialog">
-<h2 id="settingsTitle">⚙ JARVIS SETTINGS</h2>
-<label for="language">Assistant language</label><select id="language"><option value="en-US">English</option><option value="hi-IN">हिन्दी</option><option value="bn-BD">বাংলা</option></select>
-<label for="apiEndpoint">Optional AI backend URL</label><input id="apiEndpoint" placeholder="https://your-server.example/api/chat">
-<p style="font-size:11px;color:#91a9c8">Connect a secure backend you control. Never put an API secret in this page. Without a backend, chat uses demo responses and web search opens a search page.</p>
-<div class="rowbtn"><button class="primary" id="saveSettingsBtn">Save settings</button><button class="secondary" id="closeSettingsBtn">Close</button></div>
-</div></div>
-<div class="modal" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle"><div class="dialog"><h2 id="historyTitle">◷ CHAT HISTORY</h2><div id="historyList" class="result">No saved conversations yet.</div><div class="rowbtn"><button class="secondary" id="clearHistoryBtn">Clear history</button><button class="secondary" id="closeHistoryBtn">Close</button></div></div></div>
-<div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="dialog"><h2 id="helpTitle">ⓘ HOW TO USE NOVA JARVIS</h2><p style="font-size:13px;line-height:1.6;color:#c7dcf5">• Type a question and press send.<br>• Tap the microphone and speak (browser support required).<br>• Use Scanner to extract text from an image.<br>• Use Live Camera to capture a page and scan it.<br>• Web Search opens live search results in a new tab.<br>• For real AI answers, connect your own secure backend URL in Settings.<br>• Camera and microphone generally require HTTPS or localhost.</p><button class="secondary" id="closeHelpBtn">Close</button></div></div>
+const $ = id => document.getElementById(id);
 
-<script>
-const $=id=>document.getElementById(id);
-function showError(msg){
-  const el=$('errBanner');
-  if(!el)return;
-  el.textContent='Runtime Error: '+msg;
-  el.style.display='block';
+const CONFIG = {
+  API_STORAGE: "nova_hunter_api_url",
+  BRAIN_STORAGE: "nova_hunter_brain_url",
+
+  SILENCE_DB: -62,
+  TARGET_RATE: 16000,
+
+  API_TIMEOUT: 12000,
+  BRAIN_TIMEOUT: 10000,
+
+  CHUNK_INTERVAL: 2000,
+  MAX_BUFFER_SECONDS: 8,
+  MAX_HISTORY: 20,
+
+  DAY_START: 6,
+  NIGHT_START: 18
+};
+
+// ============================================
+// DOM
+// ============================================
+
+const el = {
+  radar: $("radar"),
+  wave: $("wave"),
+
+  start: $("startBtn"),
+  stop: $("stopBtn"),
+
+  api: $("api"),
+  brainApi: $("brainApi"),
+  save: $("save"),
+  saveBrain: $("saveBrain"),
+
+  animal: $("animal"),
+  description: $("description"),
+  confidence: $("confidence"),
+  direction: $("direction"),
+  distance: $("distance"),
+  thumb: $("thumbWrap"),
+
+  status: $("status"),
+  message: $("message"),
+  db: $("db"),
+  freq: $("freq"),
+  mic: $("mic"),
+  mode: $("mode"),
+  clock: $("clock")
+};
+
+function text(id, value) {
+  if (el[id]) el[id].textContent = value;
 }
-window.addEventListener('error',e=>showError((e.message||'Unknown error')+(e.filename?' @ '+e.filename+':'+e.lineno:'')));
-window.addEventListener('unhandledrejection',e=>showError(e.reason&&e.reason.message?e.reason.message:String(e.reason||'Promise rejected')));
 
-const messages=$('messages');
-let currentImage=null, previewUrl=null, lastOcr='';
-let stream=null, recognition=null, ttsEnabled=false;
-let lastTrigger=null;
-
-function storageGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
-function storageSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
-function storageRemove(k){try{localStorage.removeItem(k);}catch(e){}}
-
-function loadHistory(){
-  try{ return JSON.parse(storageGet('novaHistory')||'[]'); }
-  catch(e){ return []; }
+function setDisabled(id, value) {
+  if (el[id]) el[id].disabled = value;
 }
-let history=loadHistory();
 
-function addMessage(text,who='bot',{speak=false}={}){
-  const d=document.createElement('div');
-  d.className='msg '+who;
-  d.textContent=text;
-  messages.appendChild(d);
-  messages.scrollTop=messages.scrollHeight;
-  if(who==='bot' && speak && ttsEnabled && 'speechSynthesis' in window){
-    try{
-      window.speechSynthesis.cancel();
-      const u=new SpeechSynthesisUtterance(text);
-      u.lang=$('language').value||'en-US';
-      window.speechSynthesis.speak(u);
-    }catch(e){}
+// ============================================
+// AUDIO STATE
+// ============================================
+
+let audioCtx = null;
+let stream = null;
+let source = null;
+let analyser = null;
+let processor = null;
+let silentGain = null;
+
+let running = false;
+
+let raf = null;
+let radarRAF = null;
+let apiTimer = null;
+let clockTimer = null;
+
+let apiURL = "";
+let brainURL = "";
+
+let chunks = [];
+let bufferedSamples = 0;
+let bufferEnergy = 0;
+
+let sampleRate = 0;
+
+let apiBusy = false;
+let brainBusy = false;
+
+let apiAbort = null;
+let brainAbort = null;
+
+let lastDb = -100;
+let lastPeakHz = 0;
+let lastDetection = 0;
+
+let timeData = null;
+let freqData = null;
+
+// ============================================
+// NOVA AI BRAIN
+// ============================================
+
+const aiBrain = {
+  history: [],
+  lastSignature: "",
+  repeatCount: 0,
+  lastEventTime: 0,
+  threatLevel: "CALM",
+
+  updateRepeat(event) {
+    const now = Date.now();
+
+    const signature =
+      `${event.label}|${event.direction || "NA"}`;
+
+    if (
+      signature === this.lastSignature &&
+      now - this.lastEventTime < 15000
+    ) {
+      this.repeatCount++;
+    } else {
+      this.repeatCount = 1;
+    }
+
+    this.lastSignature = signature;
+    this.lastEventTime = now;
+
+    return this.repeatCount;
+  },
+
+  record(event) {
+    this.history.unshift({
+      ...event,
+      timestamp: new Date().toISOString()
+    });
+
+    if (this.history.length > CONFIG.MAX_HISTORY) {
+      this.history.length = CONFIG.MAX_HISTORY;
+    }
+  },
+
+  assess(raw, db, hz, repeatCount) {
+    const label =
+      typeof raw?.label === "string"
+        ? raw.label.slice(0, 100)
+        : "Unknown Sound";
+
+    const parseNumber = value => {
+      if (
+        value === null ||
+        value === undefined ||
+        value === ""
+      ) return null;
+
+      const n = Number(value);
+
+      return Number.isFinite(n) ? n : null;
+    };
+
+    const confidence = parseNumber(raw?.confidence);
+    const distance = parseNumber(raw?.distance_m);
+
+    const hour = new Date().getHours();
+
+    const isNight =
+      hour < CONFIG.DAY_START ||
+      hour >= CONFIG.NIGHT_START;
+
+    let threat = "CALM";
+
+    let advice = isNight
+      ? "রাতের পরিবেশ পর্যবেক্ষণ চলছে।"
+      : "দিনের পরিবেশ পর্যবেক্ষণ চলছে।";
+
+    const lower = label.toLowerCase();
+
+    const needsReview =
+      lower.includes("human") ||
+      lower.includes("footstep") ||
+      lower.includes("unknown");
+
+    if (repeatCount >= 3) {
+      threat = "WATCH";
+
+      advice =
+        `একই ধরনের শব্দ ${repeatCount} বার শনাক্ত হয়েছে।`;
+    }
+
+    if (needsReview) {
+      threat = threat === "WATCH" ? "WATCH" : "REVIEW";
+
+      advice =
+        "একটি শব্দ শনাক্ত হয়েছে। নিজে পরিস্থিতি যাচাই করুন।";
+    }
+
+    // Backend-এর risk_level থাকলে সেটি কেবল
+    // অতিরিক্ত তথ্য হিসেবে বিবেচনা করা হচ্ছে।
+    if (
+      typeof raw?.risk_level === "string" &&
+      raw.risk_level.toLowerCase() === "high"
+    ) {
+      threat = "REVIEW";
+      advice = "AI সার্ভার উচ্চ গুরুত্বের শব্দ শনাক্ত করেছে। যাচাই করুন।";
+    }
+
+    this.threatLevel = threat;
+
+    return {
+      label,
+
+      description:
+        typeof raw?.description === "string"
+          ? raw.description.slice(0, 300)
+          : advice,
+
+      confidence:
+        confidence !== null &&
+        confidence >= 0 &&
+        confidence <= 100
+          ? confidence
+          : null,
+
+      direction:
+        typeof raw?.direction === "string"
+          ? raw.direction.slice(0, 50)
+          : "--",
+
+      distance_m:
+        distance !== null && distance >= 0
+          ? distance
+          : null,
+
+      image_url:
+        typeof raw?.image_url === "string"
+          ? raw.image_url
+          : "",
+
+      threat,
+      advice,
+      hz,
+      db,
+      isNight,
+      repeatCount
+    };
   }
-  return d;
+};
+
+// ============================================
+// DAY / NIGHT MODE
+// ============================================
+
+function dayNight() {
+  const now = new Date();
+  const hour = now.getHours();
+
+  const isDay =
+    hour >= CONFIG.DAY_START &&
+    hour < CONFIG.NIGHT_START;
+
+  document.body.classList.toggle("day", isDay);
+
+  text("mode", isDay ? "☀️ DAY" : "🌙 NIGHT");
+
+  text(
+    "clock",
+    now.toLocaleString("bn-BD")
+  );
 }
-function setStatus(s){$('statusLine').textContent=s;}
-function openModal(id, trigger){
-  lastTrigger=trigger||document.activeElement;
-  $(id).classList.add('show');
+
+dayNight();
+
+clockTimer = setInterval(dayNight, 60000);
+
+// ============================================
+// CANVAS
+// ============================================
+
+const radarCtx = el.radar?.getContext("2d");
+const waveCtx = el.wave?.getContext("2d");
+
+function cssVar(name) {
+  return getComputedStyle(document.body)
+    .getPropertyValue(name)
+    .trim();
 }
-function closeModal(id){
-  $(id).classList.remove('show');
-  if(id==='cameraModal') stopCamera();
-  if(lastTrigger && typeof lastTrigger.focus==='function'){
-    lastTrigger.focus();
-    lastTrigger=null;
+
+function resizeCanvas() {
+  const dpr = Math.min(
+    window.devicePixelRatio || 1,
+    2
+  );
+
+  for (const [canvas, ctx] of [
+    [el.radar, radarCtx],
+    [el.wave, waveCtx]
+  ]) {
+    if (!canvas || !ctx) continue;
+
+    const rect = canvas.getBoundingClientRect();
+
+    canvas.width = Math.max(
+      1,
+      Math.round(rect.width * dpr)
+    );
+
+    canvas.height = Math.max(
+      1,
+      Math.round(rect.height * dpr)
+    );
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  clearWave();
+  drawRadar();
+}
+
+function clearWave() {
+  if (!el.wave || !waveCtx) return;
+
+  const w = el.wave.clientWidth;
+  const h = el.wave.clientHeight;
+
+  waveCtx.clearRect(0, 0, w, h);
+
+  waveCtx.strokeStyle = cssVar("--grid");
+  waveCtx.beginPath();
+  waveCtx.moveTo(0, h / 2);
+  waveCtx.lineTo(w, h / 2);
+  waveCtx.stroke();
+}
+
+function drawRadar() {
+  if (!el.radar || !radarCtx) return;
+
+  const w = el.radar.clientWidth;
+  const h = el.radar.clientHeight;
+
+  const cx = w / 2;
+  const cy = h / 2;
+
+  const radius = Math.min(w, h) * 0.42;
+
+  radarCtx.clearRect(0, 0, w, h);
+
+  radarCtx.strokeStyle = cssVar("--grid");
+  radarCtx.lineWidth = 1;
+
+  for (let i = 1; i <= 4; i++) {
+    radarCtx.beginPath();
+
+    radarCtx.arc(
+      cx,
+      cy,
+      radius * i / 4,
+      0,
+      Math.PI * 2
+    );
+
+    radarCtx.stroke();
+  }
+
+  radarCtx.beginPath();
+
+  radarCtx.moveTo(cx - radius, cy);
+  radarCtx.lineTo(cx + radius, cy);
+
+  radarCtx.moveTo(cx, cy - radius);
+  radarCtx.lineTo(cx, cy + radius);
+
+  radarCtx.stroke();
+
+  if (running) {
+    radarCtx.save();
+
+    radarCtx.translate(cx, cy);
+    radarCtx.rotate(Date.now() / 1800);
+
+    radarCtx.fillStyle = cssVar("--sweep");
+
+    radarCtx.beginPath();
+    radarCtx.moveTo(0, 0);
+    radarCtx.arc(0, 0, radius, -0.5, 0.5);
+    radarCtx.closePath();
+    radarCtx.fill();
+
+    radarCtx.restore();
+
+    radarRAF = requestAnimationFrame(drawRadar);
   }
 }
-function setPreview(blob){
-  if(previewUrl) URL.revokeObjectURL(previewUrl);
-  previewUrl=URL.createObjectURL(blob);
-  $('scanPreview').src=previewUrl;
-  $('scanPreview').classList.remove('hidden');
-}
-function saveHistory(){
-  storageSet('novaHistory',JSON.stringify(history.slice(-50)));
-}
-function sendQuestion(q){
-  q=(q||'').trim();
-  if(!q)return;
-  addMessage(q,'user');
-  $('question').value='';
-  history.push({q,at:new Date().toLocaleString()});
-  saveHistory();
-  answerQuestion(q);
-}
-async function answerQuestion(q){
-  const endpoint=($('apiEndpoint').value||storageGet('novaEndpoint')||'').trim();
-  if(endpoint){
-    setStatus('✦ CONNECTING TO AI BACKEND…');
-    const ctrl=new AbortController();
-    const timer=setTimeout(()=>ctrl.abort(),20000);
-    try{
-      const r=await fetch(endpoint,{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        signal:ctrl.signal,
-        body:JSON.stringify({message:q,language:$('language').value})
-      });
-      if(!r.ok)throw new Error('Backend returned '+r.status);
-      const data=await r.json();
-      const reply=data.answer||data.reply||JSON.stringify(data);
-      addMessage(reply,'bot',{speak:true});
-      setStatus('✦ AI RESPONSE RECEIVED');
-      return;
-    }catch(e){
-      const msg=e.name==='AbortError'?'Backend request timed out after 20s.':'Could not reach your AI backend: '+e.message+'. Check the endpoint and server CORS settings.';
-      addMessage(msg,'bot');
-      setStatus('✦ BACKEND CONNECTION ERROR');
-      return;
-    }finally{
-      clearTimeout(timer);
+
+window.addEventListener("resize", resizeCanvas);
+
+resizeCanvas();
+
+// ============================================
+// LOCAL AUDIO ANALYSIS
+// ============================================
+
+function localAnalysis(data, db) {
+  if (db < CONFIG.SILENCE_DB) {
+    lastPeakHz = 0;
+
+    if (Date.now() - lastDetection > 6000) {
+      text("animal", "নিস্তব্ধ পরিবেশ");
+      text("description", "উল্লেখযোগ্য শব্দ পাওয়া যায়নি");
+    }
+
+    text("freq", "-- Hz");
+    return;
+  }
+
+  let max = 0;
+  let index = 0;
+
+  for (let i = 1; i < data.length; i++) {
+    if (data[i] > max) {
+      max = data[i];
+      index = i;
     }
   }
-  const lower=q.toLowerCase();
-  let reply='This preview is not connected to an AI model yet. Connect a secure AI backend in Settings for real AI answers.';
-  if(/hello|hi|নমস্কার|হ্যালো|नमस्ते/.test(lower))reply='Hello! I’m NOVA JARVIS. You can ask a question, scan a document, or search the web.';
-  else if(/time|সময়|समय/.test(lower))reply='Your device time is '+new Date().toLocaleTimeString()+'.';
-  else if(/date|তারিখ|तारीख/.test(lower))reply='Today is '+new Date().toLocaleDateString()+'.';
-  else if(/scan|স্ক্যান|पढ़/.test(lower))reply='Tap Scanner, choose a clear image, then select “Extract text”. I can pass the extracted text to your connected AI backend.';
-  addMessage(reply,'bot',{speak:true});
-  setStatus('✦ DEMO MODE · CONNECT BACKEND FOR AI');
+
+  const hz = Math.round(
+    index * sampleRate / analyser.fftSize
+  );
+
+  lastPeakHz = hz;
+
+  text("freq", hz + " Hz");
+
+  if (!apiURL && Date.now() - lastDetection > 4000) {
+    if (hz < 180) {
+      text("animal", "Low Frequency Sound");
+      text("description", "বাতাস, কম্পন বা ইঞ্জিন হতে পারে");
+    } else if (hz < 900) {
+      text("animal", "Mid Frequency Sound");
+      text("description", "শব্দের উৎস নিশ্চিত নয়");
+    } else if (hz < 3000) {
+      text("animal", "High-Mid Frequency");
+      text("description", "প্রাণী বা অন্য শব্দ হতে পারে");
+    } else {
+      text("animal", "High Frequency Sound");
+      text("description", "পোকামাকড় বা পাখির শব্দ হতে পারে");
+    }
+  }
 }
-function webSearch(q){
-  q=(q||$('question').value).trim();
-  if(!q){addMessage('Type a search query first.','bot');return;}
-  addMessage('Opening live web search for: '+q,'bot');
-  window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank','noopener');
+
+// ============================================
+// REAL-TIME RENDER
+// ============================================
+
+function render() {
+  if (!running || !analyser) return;
+
+  analyser.getFloatTimeDomainData(timeData);
+  analyser.getByteFrequencyData(freqData);
+
+  let sum = 0;
+
+  for (let i = 0; i < timeData.length; i++) {
+    sum += timeData[i] * timeData[i];
+  }
+
+  const rms = Math.sqrt(sum / timeData.length);
+
+  const db =
+    20 * Math.log10(Math.max(rms, 0.000001));
+
+  lastDb = db;
+
+  text("db", db.toFixed(1) + " dBFS");
+
+  localAnalysis(freqData, db);
+
+  const w = el.wave?.clientWidth || 0;
+  const h = el.wave?.clientHeight || 0;
+
+  if (waveCtx && w > 0 && h > 0) {
+    waveCtx.clearRect(0, 0, w, h);
+
+    waveCtx.strokeStyle = cssVar("--accent");
+    waveCtx.lineWidth = 2;
+    waveCtx.beginPath();
+
+    const step = Math.max(
+      1,
+      Math.floor(timeData.length / w)
+    );
+
+    for (let i = 0; i < timeData.length; i += step) {
+      const x = i / timeData.length * w;
+
+      const y =
+        (1 - Math.max(-1, Math.min(1, timeData[i]))) *
+        h / 2;
+
+      if (i === 0) waveCtx.moveTo(x, y);
+      else waveCtx.lineTo(x, y);
+    }
+
+    waveCtx.stroke();
+  }
+
+  raf = requestAnimationFrame(render);
 }
 
-document.querySelectorAll('.modal').forEach(m=>{
-  m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id);});
-});
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){
-    document.querySelectorAll('.modal.show').forEach(m=>closeModal(m.id));
-  }
-});
+// ============================================
+// IMAGE DISPLAY
+// ============================================
 
-$('sendBtn').onclick=()=>sendQuestion($('question').value);
-$('question').addEventListener('keydown',e=>{if(e.key==='Enter')sendQuestion($('question').value);});
-$('searchBtn').onclick=()=>{
-  const q=$('question').value.trim();
-  if(q)webSearch(q);
-  else{addMessage('Type your search question in the chat box, then tap Web Search.','bot');$('question').focus();}
-};
-$('translateBtn').onclick=()=>{
-  const q=$('question').value.trim();
-  if(!q){addMessage('Type or paste text to translate, then tap Translator.','bot');$('question').focus();return;}
-  const tl=($('language').value||'en-US').split('-')[0];
-  window.open('https://translate.google.com/?sl=auto&tl='+encodeURIComponent(tl)+'&text='+encodeURIComponent(q),'_blank','noopener');
-  addMessage('Opened Google Translate for your text.','bot');
-};
+function showImage(url) {
+  const wrap = el.thumb;
 
-$('scanBtn').onclick=e=>openModal('scannerModal',e.currentTarget);
-$('chooseFileBtn').onclick=()=>$('fileInput').click();
-$('fileInput').onchange=e=>{
-  const f=e.target.files[0];
-  if(!f)return;
-  if(f.type==='application/pdf'){
-    addMessage('PDF upload selected. This version performs OCR on images; convert PDF pages to images or add a PDF processing backend.','bot');
-    return;
-  }
-  currentImage=f;
-  setPreview(f);
-  $('startOcrBtn').disabled=false;
-  $('ocrResult').classList.add('hidden');
-};
-$('startOcrBtn').onclick=async()=>{
-  if(!currentImage)return;
-  if(!window.Tesseract || typeof Tesseract.recognize!=='function'){
-    $('ocrProgress').classList.remove('hidden');
-    $('ocrProgress').textContent='OCR engine failed to load. Check internet connection.';
-    return;
-  }
-  const lang=$('ocrLang').value||'eng';
-  $('ocrProgress').classList.remove('hidden');
-  $('ocrProgress').textContent='Loading OCR engine…';
-  $('startOcrBtn').disabled=true;
-  try{
-    const result=await Tesseract.recognize(currentImage,lang,{
-      logger:m=>{if(m.status)$('ocrProgress').textContent=m.status+(m.progress?' '+Math.round(m.progress*100)+'%':'');}
-    });
-    lastOcr=result.data.text.trim()||'No readable text found. Try a sharper, brighter image.';
-    $('ocrResult').textContent=lastOcr;
-    $('ocrResult').classList.remove('hidden');
-    $('askOcrBtn').classList.remove('hidden');
-    $('copyOcrBtn').classList.remove('hidden');
-    $('ocrProgress').textContent='Scan complete.';
-  }catch(e){
-    $('ocrProgress').textContent='OCR failed: '+e.message;
-  }finally{
-    $('startOcrBtn').disabled=false;
-  }
-};
-$('askOcrBtn').onclick=()=>{closeModal('scannerModal');sendQuestion('Please explain this scanned text in simple language:\n'+lastOcr);};
-$('copyOcrBtn').onclick=async()=>{
-  try{await navigator.clipboard.writeText(lastOcr);$('ocrProgress').textContent='Text copied.';}
-  catch(e){$('ocrProgress').textContent='Copy not available in this browser.';}
-};
-$('closeScannerBtn').onclick=()=>closeModal('scannerModal');
+  if (!wrap) return;
 
-$('cameraBtn').onclick=async e=>{
-  openModal('cameraModal',e.currentTarget);
-  try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-    $('video').srcObject=stream;
-  }catch(err){
-    addMessage('Camera unavailable: '+err.message+'. Use HTTPS and allow camera permission, or use Scanner to upload an image.','bot');
-    closeModal('cameraModal');
+  try {
+    const u = new URL(url);
+
+    if (u.protocol !== "https:") {
+      wrap.textContent = "🐾";
+      return;
+    }
+
+    const img = document.createElement("img");
+
+    img.alt = "Detected animal";
+    img.referrerPolicy = "no-referrer";
+
+    img.onerror = () => {
+      wrap.textContent = "🐾";
+    };
+
+    img.src = u.href;
+
+    wrap.replaceChildren(img);
+  } catch (_) {
+    wrap.textContent = "🐾";
   }
-};
-$('captureBtn').onclick=()=>{
-  const v=$('video'),c=$('canvas');
-  if(!v.videoWidth){addMessage('Camera is not ready yet.','bot');return;}
-  c.width=v.videoWidth;c.height=v.videoHeight;
-  c.getContext('2d').drawImage(v,0,0);
-  c.toBlob(blob=>{
-    if(!blob)return;
-    currentImage=blob;
-    setPreview(blob);
-    $('startOcrBtn').disabled=false;
-    closeModal('cameraModal');
-    openModal('scannerModal');
-  },'image/jpeg',.92);
-};
-function stopCamera(){
-  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
-  $('video').srcObject=null;
 }
-$('closeCameraBtn').onclick=()=>closeModal('cameraModal');
 
-$('micBtn').onclick=()=>{
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){addMessage('Voice recognition is not supported in this browser. Try Chrome on Android.','bot');return;}
-  if(recognition){recognition.stop();return;}
-  recognition=new SR();
-  recognition.lang=$('language').value;
-  recognition.interimResults=false;
-  const resetMic=()=>{
-    $('micBtn').classList.remove('listening');
-    $('voiceStatus').textContent='● READY';
-    $('wave').classList.remove('active');
-    recognition=null;
+// ============================================
+// DISPLAY AI RESULT
+// ============================================
+
+function showResult(thought) {
+  if (!thought) return;
+
+  text("animal", thought.label);
+
+  text(
+    "description",
+    `${thought.description} · [${thought.threat}]`
+  );
+
+  text(
+    "confidence",
+    thought.confidence !== null
+      ? thought.confidence.toFixed(1) + "%"
+      : "--"
+  );
+
+  text("direction", thought.direction || "--");
+
+  text(
+    "distance",
+    thought.distance_m !== null
+      ? thought.distance_m.toFixed(1) + " m"
+      : "--"
+  );
+
+  if (thought.image_url) {
+    showImage(thought.image_url);
+  } else if (el.thumb) {
+    el.thumb.textContent = "🐾";
+  }
+
+  lastDetection = Date.now();
+}
+
+// ============================================
+// API URL VALIDATION
+// ============================================
+
+function validateHttpsURL(value) {
+  const url = new URL(value);
+
+  if (url.protocol !== "https:") {
+    throw new Error("HTTPS URL ব্যবহার করুন");
+  }
+
+  return url.href;
+}
+
+// ============================================
+// FLOAT32 LITTLE-ENDIAN CONVERSION
+// ============================================
+
+function float32ToLE(samples) {
+  const buffer = new ArrayBuffer(samples.length * 4);
+  const view = new DataView(buffer);
+
+  for (let i = 0; i < samples.length; i++) {
+    view.setFloat32(i * 4, samples[i], true);
+  }
+
+  return buffer;
+}
+
+// ============================================
+// RESAMPLING
+// ============================================
+
+function resampleTo16k(input, sourceRate) {
+  if (sourceRate === CONFIG.TARGET_RATE) {
+    return input;
+  }
+
+  if (
+    sourceRate <= 0 ||
+    input.length === 0
+  ) {
+    return new Float32Array(0);
+  }
+
+  const ratio = sourceRate / CONFIG.TARGET_RATE;
+
+  const outputLength = Math.floor(
+    input.length / ratio
+  );
+
+  const output = new Float32Array(outputLength);
+
+  for (let i = 0; i < outputLength; i++) {
+    const position = i * ratio;
+
+    const index = Math.floor(position);
+    const fraction = position - index;
+
+    const a = input[index] ?? 0;
+    const b = input[index + 1] ?? a;
+
+    output[i] = a + (b - a) * fraction;
+  }
+
+  return output;
+}
+
+// ============================================
+// AUDIO BUFFER
+// ============================================
+
+function clearAudioBuffer() {
+  chunks = [];
+  bufferedSamples = 0;
+  bufferEnergy = 0;
+}
+
+function addAudioChunk(input) {
+  const copy = new Float32Array(input);
+
+  let energy = 0;
+
+  for (let i = 0; i < copy.length; i++) {
+    energy += copy[i] * copy[i];
+  }
+
+  chunks.push(copy);
+
+  bufferedSamples += copy.length;
+  bufferEnergy += energy;
+
+  const maxSamples =
+    sampleRate * CONFIG.MAX_BUFFER_SECONDS;
+
+  while (
+    bufferedSamples > maxSamples &&
+    chunks.length
+  ) {
+    const removed = chunks.shift();
+
+    let removedEnergy = 0;
+
+    for (let i = 0; i < removed.length; i++) {
+      removedEnergy += removed[i] * removed[i];
+    }
+
+    bufferedSamples -= removed.length;
+    bufferEnergy = Math.max(
+      0,
+      bufferEnergy - removedEnergy
+    );
+  }
+}
+
+function mergeAudio() {
+  if (!bufferedSamples) return null;
+
+  const merged = new Float32Array(bufferedSamples);
+
+  let offset = 0;
+
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.length;
+  }
+
+  const rms = Math.sqrt(
+    bufferEnergy / Math.max(1, bufferedSamples)
+  );
+
+  const db = 20 * Math.log10(
+    Math.max(rms, 0.000001)
+  );
+
+  clearAudioBuffer();
+
+  return {
+    samples: merged,
+    db
   };
-  recognition.onstart=()=>{$('micBtn').classList.add('listening');$('voiceStatus').textContent='● LISTENING';$('wave').classList.add('active');setStatus('✦ LISTENING…');};
-  recognition.onresult=e=>{const transcript=e.results[0][0].transcript;$('question').value=transcript;sendQuestion(transcript);};
-  recognition.onerror=e=>{addMessage('Voice error: '+e.error,'bot');resetMic();};
-  recognition.onend=resetMic;
-  recognition.start();
-};
+}
 
-$('ttsBtn').onclick=()=>{
-  ttsEnabled=!ttsEnabled;
-  $('ttsBtn').textContent='Voice: '+(ttsEnabled?'ON':'OFF');
-  $('ttsBtn').classList.toggle('active',ttsEnabled);
-  if(!ttsEnabled && 'speechSynthesis' in window){try{window.speechSynthesis.cancel();}catch(e){}}
-};
+// ============================================
+// MAIN AI AUDIO API
+// ============================================
 
-$('settingsBtn').onclick=e=>{$('apiEndpoint').value=storageGet('novaEndpoint')||'';openModal('settingsModal',e.currentTarget);};
-$('closeSettingsBtn').onclick=()=>closeModal('settingsModal');
-$('saveSettingsBtn').onclick=()=>{
-  storageSet('novaEndpoint',$('apiEndpoint').value.trim());
-  storageSet('novaLanguage',$('language').value);
-  closeModal('settingsModal');
-  addMessage('Settings saved on this device.','bot');
-};
-$('language').value=storageGet('novaLanguage')||'en-US';
+async function sendAudio(audio) {
+  if (
+    apiBusy ||
+    !running ||
+    !apiURL ||
+    !audio
+  ) return;
 
-$('clearBtn').onclick=()=>{messages.innerHTML='';addMessage('Chat cleared. How can I help?','bot');};
-$('newChatBtn').onclick=()=>{messages.innerHTML='';addMessage('New chat started. Ask me anything.','bot');};
-$('exportBtn').onclick=()=>{
-  const text=[...messages.children].map(x=>(x.classList.contains('user')?'You: ':'JARVIS: ')+x.textContent).join('\n\n');
-  const url=URL.createObjectURL(new Blob([text],{type:'text/plain'}));
-  const a=document.createElement('a');a.href=url;a.download='nova-jarvis-chat.txt';a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1500);
-};
-$('historyBtn').onclick=e=>{
-  history=loadHistory();
-  $('historyList').textContent=history.length?history.slice().reverse().map(x=>x.at+'\n'+x.q).join('\n\n'):'No saved questions yet.';
-  openModal('historyModal',e.currentTarget);
-};
-$('clearHistoryBtn').onclick=()=>{history=[];storageRemove('novaHistory');$('historyList').textContent='No saved questions yet.';};
-$('closeHistoryBtn').onclick=()=>closeModal('historyModal');
-$('helpBtn').onclick=e=>openModal('helpModal',e.currentTarget);
-$('closeHelpBtn').onclick=()=>closeModal('helpModal');
-$('menuBtn').onclick=e=>openModal('helpModal',e.currentTarget);
-window.addEventListener('beforeunload',()=>{stopCamera();if(previewUrl)URL.revokeObjectURL(previewUrl);});
-</script>
-</body></html>
+  apiBusy = true;
+
+  const controller = new AbortController();
+  apiAbort = controller;
+
+  const timeout = setTimeout(
+    () => controller.abort(),
+    CONFIG.API_TIMEOUT
+  );
+
+  try {
+    const pcm = resampleTo16k(
+      audio.samples,
+      sampleRate
+    );
+
+    if (!pcm.length) {
+      throw new Error("Audio data খালি");
+    }
+
+    const response = await fetch(apiURL, {
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/octet-stream",
+        "X-Sample-Rate": String(CONFIG.TARGET_RATE),
+        "X-Audio-Format": "float32-le",
+        "X-Channels": "1"
+      },
+
+      body: float32ToLE(pcm),
+
+      signal: controller.signal
+    });
+
+    if (!response.ok) {
+      throw new Error(
+        "Server HTTP " + response.status
+      );
+    }
+
+    const data = await response.json();
+
+    if (!running) return;
+
+    if (!data || typeof data !== "object") {
+      throw new Error("Invalid AI response");
+    }
+
+    const repeatCount = aiBrain.updateRepeat({
+      label:
+        typeof data.label === "string"
+          ? data.label
+          : "Unknown Sound",
+
+      direction: data.direction
+    });
+
+    const thought = aiBrain.assess(
+      data,
+      audio.db,
+      lastPeakHz,
+      repeatCount
+    );
+
+    aiBrain.record(thought);
+
+    showResult(thought);
+
+    text("status", "AI " + thought.threat);
+    text("message", thought.advice);
+
+    // AI Brain LLM call runs separately.
+    void askBrainLLM(thought);
+
+  } catch (error) {
+    if (running) {
+      text("status", "API ERROR");
+
+      text(
+        "description",
+        error.name === "AbortError"
+          ? "API Timeout — Server সাড়া দিচ্ছে না"
+          : error.message
+      );
+    }
+  } finally {
+    clearTimeout(timeout);
+
+    if (apiAbort === controller) {
+      apiAbort = null;
+    }
+
+    apiBusy = false;
+  }
+}
+
+// ============================================
+// SECONDARY AI BRAIN API
+// ============================================
+
+async function askBrainLLM(thought) {
+  if (
+    !brainURL ||
+    brainBusy ||
+    !running
+  ) return;
+
+  brainBusy = true;
+
+  const controller = new AbortController();
+  brainAbort = controller;
+
+  const timeout = setTimeout(
+    () => controller.abort(),
+    CONFIG.BRAIN_TIMEOUT
+  );
+
+  try {
+    const response = await fetch(brainURL, {
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json"
+      },
+
+      body: JSON.stringify({
+        current: thought,
+        history: aiBrain.history.slice(0, 8),
+        timestamp: new Date().toISOString()
+      }),
+
+      signal: controller.signal
+    });
+
+    if (!response.ok) {
+      throw new Error("Brain API HTTP " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (
+      running &&
+      typeof data?.summary === "string"
+    ) {
+      text(
+        "message",
+        "AI Brain: " + data.summary.slice(0, 500)
+      );
+    }
+
+  } catch (_) {
+    // Secondary brain failure does not stop audio detection.
+  } finally {
+    clearTimeout(timeout);
+
+    if (brainAbort === controller) {
+      brainAbort = null;
+    }
+
+    brainBusy = false;
+  }
+}
+
+// ============================================
+// START LISTENING
+// ============================================
+
+async function start() {
+  if (running) return;
+
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error(
+        "HTTPS ও Microphone API প্রয়োজন"
+      );
+    }
+
+    text("message", "Microphone চালু হচ্ছে...");
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        channelCount: 1,
+        echoCancellation: false,
+        noiseSuppression: false,
+        autoGainControl: false
+      }
+    });
+
+    const AudioContextClass =
+      window.AudioContext ||
+      window.webkitAudioContext;
+
+    if (!AudioContextClass) {
+      throw new Error("AudioContext সমর্থিত নয়");
+    }
+
+    audioCtx = new AudioContextClass();
+
+    await audioCtx.resume();
+
+    sampleRate = audioCtx.sampleRate;
+
+    analyser = audioCtx.createAnalyser();
+
+    analyser.fftSize = 2048;
+    analyser.smoothingTimeConstant = 0.75;
+
+    timeData = new Float32Array(analyser.fftSize);
+
+    freqData = new Uint8Array(
+      analyser.frequencyBinCount
+    );
+
+    source = audioCtx.createMediaStreamSource(stream);
+
+    // ScriptProcessorNode is deprecated,
+    // but retained as a compatibility fallback.
+    processor = audioCtx.createScriptProcessor(
+      4096,
+      1,
+      1
+    );
+
+    silentGain = audioCtx.createGain();
+    silentGain.gain.value = 0;
+
+    processor.onaudioprocess = event => {
+      if (!running || !apiURL) return;
+
+      const input =
+        event.inputBuffer.getChannelData(0);
+
+      addAudioChunk(input);
+    };
+
+    source.connect(analyser);
+
+    source.connect(processor);
+    processor.connect(silentGain);
+    silentGain.connect(audioCtx.destination);
+
+    running = true;
+
+    clearAudioBuffer();
+
+    setDisabled("start", true);
+    setDisabled("stop", false);
+
+    text("mic", "ON");
+    text("status", "LISTENING");
+
+    text(
+      "message",
+      "Microphone সক্রিয়। NOVA AI Brain প্রস্তুত।"
+    );
+
+    startRadar();
+    render();
+
+    apiTimer = setInterval(async () => {
+      if (
+        !running ||
+        !apiURL ||
+        apiBusy
+      ) return;
+
+      const audio = mergeAudio();
+
+      if (!audio) return;
+
+      if (audio.db < CONFIG.SILENCE_DB) {
+        return;
+      }
+
+      await sendAudio(audio);
+
+    }, CONFIG.CHUNK_INTERVAL);
+
+  } catch (error) {
+    stop();
+
+    text("animal", "Microphone Error");
+    text("description", error.message);
+    text("status", "ERROR");
+    text("message", error.message);
+  }
+}
+
+// ============================================
+// STOP LISTENING
+// ============================================
+
+function stop() {
+  running = false;
+
+  clearInterval(apiTimer);
+  apiTimer = null;
+
+  cancelAnimationFrame(raf);
+  cancelAnimationFrame(radarRAF);
+
+  raf = null;
+  radarRAF = null;
+
+  if (apiAbort) {
+    apiAbort.abort();
+    apiAbort = null;
+  }
+
+  if (brainAbort) {
+    brainAbort.abort();
+    brainAbort = null;
+  }
+
+  if (processor) {
+    processor.onaudioprocess = null;
+
+    try {
+      processor.disconnect();
+    } catch (_) {}
+  }
+
+  try {
+    source?.disconnect();
+    silentGain?.disconnect();
+  } catch (_) {}
+
+  if (stream) {
+    stream.getTracks().forEach(track => {
+      track.stop();
+    });
+  }
+
+  if (audioCtx) {
+    const oldContext = audioCtx;
+
+    audioCtx = null;
+
+    oldContext.close().catch(() => {});
+  }
+
+  stream = null;
+  source = null;
+  processor = null;
+  silentGain = null;
+  analyser = null;
+
+  timeData = null;
+  freqData = null;
+
+  clearAudioBuffer();
+
+  lastDb = -100;
+  lastPeakHz = 0;
+
+  setDisabled("start", false);
+  setDisabled("stop", true);
+
+  text("mic", "OFF");
+  text("status", "READY");
+  text("db", "-- dBFS");
+  text("freq", "-- Hz");
+
+  text("message", "Detection stopped.");
+
+  clearWave();
+  drawRadar();
+}
+
+// ============================================
+// SAVE / LOAD API URL
+// ============================================
+
+function loadSavedURL(key, target, setter) {
+  try {
+    const saved = localStorage.getItem(key);
+
+    if (!saved) return;
+
+    const url = validateHttpsURL(saved);
+
+    setter(url);
+
+    if (target) {
+      target.value = url;
+    }
+
+  } catch (_) {
+    try {
+      localStorage.removeItem(key);
+    } catch (_) {}
+  }
+}
+
+loadSavedURL(
+  CONFIG.API_STORAGE,
+  el.api,
+  value => {
+    apiURL = value;
+  }
+);
+
+loadSavedURL(
+  CONFIG.BRAIN_STORAGE,
+  el.brainApi,
+  value => {
+    brainURL = value;
+  }
+);
+
+// ============================================
+// SAVE MAIN API
+// ============================================
+
+if (el.save) {
+  el.save.addEventListener("click", () => {
+    const value = el.api?.value.trim() || "";
+
+    if (!value) {
+      apiURL = "";
+
+      clearAudioBuffer();
+
+      try {
+        localStorage.removeItem(CONFIG.API_STORAGE);
+      } catch (_) {}
+
+      text("message", "Main API URL মুছে ফেলা হয়েছে।");
+
+      return;
+    }
+
+    try {
+      apiURL = validateHttpsURL(value);
+
+      try {
+        localStorage.setItem(
+          CONFIG.API_STORAGE,
+          apiURL
+        );
+      } catch (_) {}
+
+      clearAudioBuffer();
+
+      text("message", "Main API URL সংরক্ষিত হয়েছে।");
+
+    } catch (error) {
+      text("message", "ত্রুটি: " + error.message);
+    }
+  });
+}
+
+// ============================================
+// SAVE BRAIN API
+// ============================================
+
+if (el.saveBrain) {
+  el.saveBrain.addEventListener("click", () => {
+    const value = el.brainApi?.value.trim() || "";
+
+    if (!value) {
+      brainURL = "";
+
+      try {
+        localStorage.removeItem(CONFIG.BRAIN_STORAGE);
+      } catch (_) {}
+
+      text("message", "AI Brain URL মুছে ফেলা হয়েছে.");
+
+      return;
+    }
+
+    try {
+      brainURL = validateHttpsURL(value);
+
+      try {
+        localStorage.setItem(
+          CONFIG.BRAIN_STORAGE,
+          brainURL
+        );
+      } catch (_) {}
+
+      text("message", "AI Brain URL সংরক্ষিত হয়েছে।");
+
+    } catch (error) {
+      text("message", "ত্রুটি: " + error.message);
+    }
+  });
+}
+
+// ============================================
+// BUTTON EVENTS
+// ============================================
+
+if (el.start) {
+  el.start.addEventListener("click", start);
+}
+
+if (el.stop) {
+  el.stop.addEventListener("click", stop);
+}
+
+// ============================================
+// APP CLEANUP
+// ============================================
+
+window.addEventListener("pagehide", stop);
+
+window.addEventListener("beforeunload", () => {
+  clearInterval(clockTimer);
+  stop();
+});
+
+// ============================================
+// NOVA HUNTER AI READY
+// ============================================
+
+text("status", "READY");
+text("mic", "OFF");
+text("message", "NOVA HUNTER AI প্রস্তুত।");
