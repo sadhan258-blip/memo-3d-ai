@@ -1,307 +1,198 @@
-name: Build NOVA JARVIS APK
+name: Build NOVA HUNTER AI APK
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: nova-jarvis-apk-${{ github.ref }}
+  group: nova-hunter-apk-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build:
-    name: Build NOVA JARVIS Android APK
+  build-apk:
+    name: Build Android APK
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
 
     steps:
-      # 1. Checkout repository
-      - name: Checkout repository
+      # 1. Checkout Repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # 2. Setup Node.js 22
-      - name: Setup Node.js 22
+      # 2. Setup Node.js (no cache key until package-lock.json is committed)
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      # 3. Setup Java 17
-      - name: Setup Java 17
+      # 3. Setup Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       # 4. Setup Android SDK
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      # 5. Install Android SDK packages
-      - name: Install Android SDK packages
-        shell: bash
+      # 5. Install Android SDK Packages & Accept Licenses
+      - name: Install Android SDK Packages
         run: |
-          set -euo pipefail
-
+          set -e
           yes | sdkmanager --licenses >/dev/null || true
-
-          sdkmanager \
+          sdkmanager --install \
             "platform-tools" \
-            "platforms;android-34" \
-            "build-tools;34.0.0"
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
-          echo "Android SDK packages installed."
-
-      # 6. Verify project files
-      - name: Verify project files
-        shell: bash
+      # 6. Verify & Prepare Web Assets
+      - name: Prepare Web Assets
         run: |
-          set -euo pipefail
+          set -e
+          echo "Checking index.html..."
+
+          if [ ! -f index.html ]; then
+            echo "ERROR: index.html not found in repository root!"
+            find . -maxdepth 3 -type f | sort
+            exit 1
+          fi
 
           if [ ! -s index.html ]; then
-            echo "ERROR: index.html is missing or empty!"
+            echo "ERROR: index.html is empty!"
             exit 1
           fi
 
-          node --version
-          npm --version
-          java -version
+          mkdir -p www
+          cp index.html www/index.html
+          test -s www/index.html
+          echo "Web assets ready!"
 
-          echo "Project verification successful."
-
-      # 7. Copy all web assets
-      - name: Prepare web assets
-        shell: bash
+      # 7. Initialize Node Project
+      - name: Initialize Node Project
         run: |
-          set -euo pipefail
+          set -e
+          if [ ! -f package.json ]; then
+            npm init -y
+          fi
+          npm pkg set name=nova-hunter-ai
+          npm pkg set version=1.0.0
 
-          mkdir -p app-src
-
-          find app-src -mindepth 1 -maxdepth 1 \
-            -exec rm -rf {} +
-
-          rsync -a \
-            --exclude='/.git/' \
-            --exclude='/.github/' \
-            --exclude='/android/' \
-            --exclude='/node_modules/' \
-            --exclude='/app-src/' \
-            --exclude='/capacitor.config.*' \
-            --exclude='/package.json' \
-            --exclude='/package-lock.json' \
-            ./ app-src/
-
-          test -s app-src/index.html
-
-          echo "All web assets copied successfully."
-
-      # 8. Install Capacitor 6
-      - name: Initialize Capacitor project
-        shell: bash
+      # 8. Install Capacitor 7
+      - name: Install Capacitor
         run: |
-          set -euo pipefail
+          set -e
+          npm install --no-audit --no-fund \
+            @capacitor/core@7 \
+            @capacitor/android@7
 
-          npm init -y >/dev/null
+          npm install --no-audit --no-fund --save-dev \
+            @capacitor/cli@7
 
-          npm install --save-exact \
-            @capacitor/core@6 \
-            @capacitor/android@6
-
-          npm install --save-dev --save-exact \
-            @capacitor/cli@6
-
-          rm -f \
-            capacitor.config.ts \
-            capacitor.config.js \
-            capacitor.config.mjs \
-            capacitor.config.json
-
-          node <<'NODE'
-          const fs = require('fs');
-
-          const config = {
-            appId: 'com.novajarvis.app',
-            appName: 'NOVA JARVIS',
-            webDir: 'app-src',
-            server: {
-              androidScheme: 'https'
+      # 9. Create Capacitor Configuration
+      - name: Configure Capacitor
+        run: |
+          set -e
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.novahunter.ai",
+            "appName": "NOVA HUNTER AI",
+            "webDir": "www",
+            "server": {
+              "androidScheme": "https"
             }
-          };
+          }
+          EOF
 
-          fs.writeFileSync(
-            'capacitor.config.json',
-            JSON.stringify(config, null, 2)
-          );
-
-          console.log('Capacitor configuration created.');
-          NODE
-
-          npx cap add android
-
-      # 9. Sync Capacitor assets
-      - name: Sync web assets
-        shell: bash
+      # 10. Add Android Platform
+      - name: Initialize Android Platform
         run: |
-          set -euo pipefail
+          set -e
+          if [ ! -d android ]; then
+            npx cap add android
+          else
+            echo "Android platform already exists."
+          fi
 
+      # 11. Configure Android Permissions
+      - name: Configure Android Permissions
+        run: |
+          set -e
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          if not path.exists():
+              raise SystemExit("AndroidManifest.xml not found!")
+
+          manifest = path.read_text(encoding="utf-8")
+
+          if "<application" not in manifest:
+              raise SystemExit("Application tag not found!")
+
+          permissions = [
+              "android.permission.RECORD_AUDIO",
+              "android.permission.MODIFY_AUDIO_SETTINGS",
+              "android.permission.INTERNET"
+          ]
+
+          missing = [
+              f'    <uses-permission android:name="{p}" />'
+              for p in permissions
+              if p not in manifest
+          ]
+
+          if missing:
+              manifest = manifest.replace(
+                  "<application",
+                  "\n".join(missing) + "\n\n    <application",
+                  1
+              )
+
+          path.write_text(manifest, encoding="utf-8")
+          print("Android permissions configured!")
+          PY
+
+      # 12. Sync Capacitor & Verify Project
+      - name: Sync Capacitor
+        run: |
+          set -e
           npx cap sync android
-
-          test -s android/app/src/main/assets/public/index.html
-
-          echo "Capacitor sync successful."
-
-      # 10. Configure Android permissions
-      - name: Configure Android permissions
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-
-          if [ ! -f "$MANIFEST" ]; then
-            echo "ERROR: AndroidManifest.xml not found!"
-            exit 1
-          fi
-
-          node <<'NODE'
-          const fs = require('fs');
-
-          const file = 'android/app/src/main/AndroidManifest.xml';
-          let xml = fs.readFileSync(file, 'utf8');
-
-          const permissions = [
-            'android.permission.INTERNET',
-            'android.permission.CAMERA',
-            'android.permission.RECORD_AUDIO',
-            'android.permission.MODIFY_AUDIO_SETTINGS'
-          ];
-
-          const match = xml.match(/<manifest\b[^>]*>/);
-
-          if (!match) {
-            throw new Error('Invalid AndroidManifest.xml');
-          }
-
-          let openingTag = match[0];
-
-          if (!/xmlns:android\s*=/.test(openingTag)) {
-            const updatedTag = openingTag.replace(
-              '<manifest',
-              '<manifest xmlns:android="http://schemas.android.com/apk/res/android"'
-            );
-
-            xml = xml.replace(openingTag, updatedTag);
-            openingTag = updatedTag;
-          }
-
-          function hasPermission(permission) {
-            const escaped = permission.replace(
-              /[.*+?^${}()|[\]\\]/g,
-              '\\$&'
-            );
-
-            const pattern = new RegExp(
-              `<uses-permission\\b[^>]*android:name\\s*=\\s*["']${escaped}["']`
-            );
-
-            return pattern.test(xml);
-          }
-
-          const missing = permissions.filter(
-            permission => !hasPermission(permission)
-          );
-
-          if (missing.length > 0) {
-            const tags = missing.map(
-              permission =>
-                `    <uses-permission android:name="${permission}" />`
-            );
-
-            xml = xml.replace(
-              openingTag,
-              openingTag + '\n' + tags.join('\n')
-            );
-          }
-
-          const failed = permissions.filter(
-            permission => !hasPermission(permission)
-          );
-
-          if (failed.length > 0) {
-            throw new Error(
-              'Missing permissions: ' + failed.join(', ')
-            );
-          }
-
-          fs.writeFileSync(file, xml, 'utf8');
-
-          console.log('All Android permissions verified.');
-          NODE
-
-      # 11. Verify Android configuration
-      - name: Verify Android configuration
-        shell: bash
-        run: |
-          set -euo pipefail
-
           test -f android/gradlew
-          test -f android/app/src/main/AndroidManifest.xml
-          test -s android/app/src/main/assets/public/index.html
-          test -s capacitor.config.json
+          test -f android/app/build.gradle
 
-          grep -q 'android.permission.INTERNET' \
-            android/app/src/main/AndroidManifest.xml
-
-          grep -q 'android.permission.CAMERA' \
-            android/app/src/main/AndroidManifest.xml
-
-          grep -q 'android.permission.RECORD_AUDIO' \
-            android/app/src/main/AndroidManifest.xml
-
-          echo "Android configuration verified."
-
-      # 12. Build Debug APK
-      - name: Build Debug APK
-        shell: bash
+      # 13. Build Android APK
+      - name: Build Android APK
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8"
         run: |
-          set -euo pipefail
-
+          set -e
           cd android
-
           chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
-          ./gradlew \
-            --no-daemon \
-            --stacktrace \
-            assembleDebug
-
-      # 13. Verify APK
-      - name: Verify generated APK
-        shell: bash
+      # 14. Verify APK
+      - name: Verify APK
         run: |
-          set -euo pipefail
-
+          set -e
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
-
           if [ ! -s "$APK" ]; then
-            echo "ERROR: APK generation failed!"
+            echo "ERROR: APK not generated!"
             exit 1
           fi
-
-          echo "NOVA JARVIS APK generated successfully!"
-
+          echo "APK successfully generated!"
           ls -lh "$APK"
 
-      # 14. Upload APK artifact
-      - name: Upload NOVA JARVIS APK
-        if: success()
+      # 15. Upload APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: nova-jarvis-debug-apk
+          name: NOVA-HUNTER-AI-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 7
